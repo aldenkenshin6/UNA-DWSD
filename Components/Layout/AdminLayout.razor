@@ -1,0 +1,35 @@
+@inherits LayoutComponentBase
+
+<div class="app-layout">
+    <header class="topbar">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <img src="/image/Logo.png" style="height: 32px; width: 32px;" alt="Logo" />
+            </div>
+            <div class="logo-text">
+                <span class="logo-title">UNA</span>
+                <span class="logo-subtitle">UNIFIED NETWORK FOR ASSISTANCE</span>
+            </div>
+        </div>
+        <div class="topbar-center">
+            <span class="dswd-title">DSWD &mdash; Community-Based Services Section</span>
+        </div>
+        <div class="topbar-right">
+            <div class="user-info">
+                <span class="user-name">Juan dela Cruz</span>
+                <span class="user-role">Admin</span>
+            </div>
+            <button class="btn-logout">Logout</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar-wrapper">
+            <SideBar />
+        </aside>
+
+        <main class="content-area">
+            @Body
+        </main>
+    </div>
+</div>

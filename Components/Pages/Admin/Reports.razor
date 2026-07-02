@@ -1,0 +1,470 @@
+@page "/admin/reports"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="reports-container">
+    <!-- Header Section -->
+    <div class="reports-header">
+        <h1 class="page-title">Reports Portal</h1>
+        <p class="page-subtitle">Unified reporting dashboard for DSWD CBSS monthly summaries and yearly analytics</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-container">
+        <button class="tab-btn @(activeTab == "monthly" ? "active" : "")" @onclick='() => SetActiveTab("monthly")'>
+            <i class="bi bi-file-earmark-bar-graph"></i> Monthly Reports
+        </button>
+        <button class="tab-btn @(activeTab == "yearly" ? "active" : "")" @onclick='() => SetActiveTab("yearly")'>
+            <i class="bi bi-file-earmark-text"></i> Yearly Reports
+        </button>
+    </div>
+
+    <!-- Monthly Reports Tab Content -->
+    @if (activeTab == "monthly")
+    {
+        <div class="tab-content-panel animated-fade-in">
+            <!-- Filters Panel -->
+            <div class="filters-card">
+                <div class="filter-group">
+                    <label for="monthSelect">MONTH</label>
+                    <select id="monthSelect" @bind="selectedMonth" class="filter-select">
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="yearSelect">YEAR</label>
+                    <select id="yearSelect" @bind="selectedYear" class="filter-select">
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-generate" @onclick="GenerateMonthlyReport">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+                    </button>
+                    <button class="btn-download" @onclick="DownloadMonthlyPdf">
+                        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Sheet -->
+            @if (isMonthlyReportGenerated)
+            {
+                <div class="report-sheet-card mt-4">
+                    <!-- Sheet Header Banner -->
+                    <div class="sheet-banner">
+                        <div class="banner-sub">REPUBLIC OF THE PHILIPPINES</div>
+                        <div class="banner-main">Department of Social Welfare and Development</div>
+                        <div class="banner-sub">Community-Based Services Section</div>
+                        <h2 class="banner-title">Monthly Summary Report</h2>
+                        <div class="banner-date">@reportMonth @reportYear</div>
+                    </div>
+
+                    <!-- Summary KPI Cards -->
+                    <div class="sheet-kpi-row">
+                        <div class="kpi-card border-blue">
+                            <div class="kpi-label">TOTAL CLIENTS SERVED</div>
+                            <div class="kpi-value text-blue">183</div>
+                            <div class="kpi-desc text-green">+12% vs previous month</div>
+                        </div>
+                        <div class="kpi-card border-green">
+                            <div class="kpi-label">NEW INTAKES</div>
+                            <div class="kpi-value text-green">47</div>
+                            <div class="kpi-desc">First-time clients</div>
+                        </div>
+                        <div class="kpi-card border-navy">
+                            <div class="kpi-label">CASES CLOSED</div>
+                            <div class="kpi-value text-navy">28</div>
+                            <div class="kpi-desc">Successfully completed</div>
+                        </div>
+                    </div>
+
+                    <!-- Details Grid -->
+                    <div class="sheet-details-grid">
+                        <!-- Left Column -->
+                        <div class="details-column">
+                            <!-- Sector Table -->
+                            <div class="sheet-table-section">
+                                <h3 class="section-title">Clients by Sector</h3>
+                                <table class="report-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sector</th>
+                                            <th style="text-align: right;">Count</th>
+                                            <th style="text-align: right;">%</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var sector in SectorBreakdown)
+                                        {
+                                            <tr>
+                                                <td class="font-semibold">@sector.Name</td>
+                                                <td style="text-align: right;">@sector.Count</td>
+                                                <td style="text-align: right; color: #718096;">@sector.Percentage%</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Focals Table -->
+                            <div class="sheet-table-section mt-4">
+                                <h3 class="section-title">Top Focals by Intake Count</h3>
+                                <table class="report-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Focal Name</th>
+                                            <th>Username</th>
+                                            <th style="text-align: right;">Intakes This Month</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var focal in FocalsList)
+                                        {
+                                            <tr>
+                                                <td class="font-semibold">@focal.Rank</td>
+                                                <td>@focal.Name</td>
+                                                <td style="color: #718096;">@focal.Username</td>
+                                                <td style="text-align: right; font-weight: 600;">@focal.Intakes records</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Info Box -->
+                            <div class="comparison-info-banner mt-4">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <span>vs Previous Month: <strong>+12% (+20 clients)</strong> across all Focals</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="details-column">
+                            <div class="sheet-progress-section">
+                                <h3 class="section-title">By Assistance Type</h3>
+                                <div class="progress-list">
+                                    @foreach (var item in AssistanceList)
+                                    {
+                                        <div class="progress-row">
+                                            <div class="progress-row-label">@item.Name</div>
+                                            <div class="progress-row-bar-container">
+                                                <div class="progress-row-bar bg-blue" style="width: @(item.PercentOfMax)%;"></div>
+                                            </div>
+                                            <div class="progress-row-value">@item.Count</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="sheet-progress-section mt-4">
+                                <h3 class="section-title">By Mode of Visit</h3>
+                                <div class="progress-list">
+                                    @foreach (var item in ModesList)
+                                    {
+                                        <div class="progress-row">
+                                            <div class="progress-row-label">@item.Name</div>
+                                            <div class="progress-row-bar-container">
+                                                <div class="progress-row-bar bg-green" style="width: @(item.PercentOfMax)%;"></div>
+                                            </div>
+                                            <div class="progress-row-value">@item.Count</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Yearly Reports Tab Content -->
+    @if (activeTab == "yearly")
+    {
+        <div class="tab-content-panel animated-fade-in">
+            <!-- Filters Panel -->
+            <div class="filters-card">
+                <div class="filter-group">
+                    <label for="yearSelect">YEAR</label>
+                    <select id="yearSelect" @bind="selectedYear" class="filter-select">
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-generate" @onclick="GenerateYearlyReport">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Generate Yearly Report
+                    </button>
+                    <button class="btn-download" @onclick="DownloadYearlyPdf">
+                        <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            @if (isYearlyReportGenerated)
+            {
+                <div class="summary-cards-row mt-4">
+                    <div class="summary-card border-blue">
+                        <div class="card-label">TOTAL CLIENTS @reportYear</div>
+                        <div class="card-value text-blue">@CurrentKpi.TotalClients</div>
+                        <div class="card-desc">&nbsp;</div>
+                    </div>
+                    <div class="summary-card border-green">
+                        <div class="card-label">YEAR GROWTH</div>
+                        <div class="card-value text-green">@CurrentKpi.YearGrowth</div>
+                        <div class="card-desc">vs previous year</div>
+                    </div>
+                    <div class="summary-card border-orange">
+                        <div class="card-label">AVG MONTHLY</div>
+                        <div class="card-value text-orange">@CurrentKpi.AvgMonthly</div>
+                        <div class="card-desc">clients per month</div>
+                    </div>
+                    <div class="summary-card border-purple">
+                        <div class="card-label">TOTAL SECTORS</div>
+                        <div class="card-value text-purple">@CurrentKpi.TotalSectors</div>
+                        <div class="card-desc">All sectors served</div>
+                    </div>
+                </div>
+
+                <!-- Yearly Chart.js Analytics -->
+                <div class="yearly-analytics-section mt-4">
+                    <h2 class="section-title-label mb-3">Yearly Analytics & Trends</h2>
+
+                    <div class="charts-two-col-grid">
+                        <!-- Volume trends (Left Column) -->
+                        <div class="chart-panel-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Monthly Client Volume Trends</h3>
+                                <p class="chart-subtitle">Monthly client distribution for the selected year</p>
+                            </div>
+                            <div class="chart-canvas-container" style="height: 250px; position: relative;">
+                                <canvas id="yearlyTrendsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Assistance donut (Right Column) -->
+                        <div class="chart-panel-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Assistance Type Distribution</h3>
+                                <p class="chart-subtitle">Breakdown of service requests by category</p>
+                            </div>
+                            <div class="chart-canvas-container" style="height: 250px; position: relative;">
+                                <canvas id="yearlyAssistanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sector distribution (Full width) -->
+                    <div class="chart-panel-card mt-4">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Sector Distribution</h3>
+                            <p class="chart-subtitle">Case counts per client demographic category</p>
+                        </div>
+                        <div class="chart-canvas-container" style="height: 260px; position: relative;">
+                            <canvas id="yearlySectorChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private string activeTab = "monthly";
+
+    // Filter Bindings
+    private string selectedMonth = "April";
+    private string selectedYear = "2025"; // defaults to 2025 for yearly
+
+    // Report Active Headings
+    private string reportMonth = "April";
+    private string reportYear = "2025";
+    private bool isMonthlyReportGenerated = true;
+    private bool isYearlyReportGenerated = true;
+
+    private KpiData CurrentKpi = new();
+
+    private async Task SetActiveTab(string tab)
+    {
+        if (activeTab == tab) return;
+
+        activeTab = tab;
+        StateHasChanged();
+
+        if (activeTab == "yearly")
+        {
+            await Task.Delay(50); // wait for canvas elements to mount in DOM
+            await LoadYearlyData();
+        }
+    }
+
+    private void GenerateMonthlyReport()
+    {
+        reportMonth = selectedMonth;
+        // When on monthly tab, we use selectedYear for the monthly sheet
+        reportYear = selectedYear;
+        isMonthlyReportGenerated = true;
+        StateHasChanged();
+    }
+
+    private async Task GenerateYearlyReport()
+    {
+        reportYear = selectedYear;
+        isMonthlyReportGenerated = true;
+        StateHasChanged();
+        await LoadYearlyData();
+    }
+
+    private async Task LoadYearlyData()
+    {
+        if (reportYear == "2025")
+        {
+            CurrentKpi = new KpiData
+            {
+                TotalClients = "1,284",
+                YearGrowth = "+18.0%",
+                AvgMonthly = "107",
+                TotalSectors = "13"
+            };
+
+            await Task.Delay(50);
+            await JSRuntime.InvokeVoidAsync("yearlyReportCharts.initCharts",
+                new int[] { 102, 98, 115, 120, 107, 111, 105, 99, 112, 108, 103, 104 },
+                new int[] { 488, 308, 257, 231 },
+                new string[] { "OFW", "VAWC", "PWD", "Youth", "Children", "Solo Parents", "Others" },
+                new int[] { 182, 145, 128, 117, 98, 87, 527 }
+            );
+        }
+        else if (reportYear == "2024")
+        {
+            CurrentKpi = new KpiData
+            {
+                TotalClients = "1,080",
+                YearGrowth = "+21.3%",
+                AvgMonthly = "90",
+                TotalSectors = "11"
+            };
+
+            await Task.Delay(50);
+            await JSRuntime.InvokeVoidAsync("yearlyReportCharts.initCharts",
+                new int[] { 85, 90, 88, 95, 92, 89, 87, 91, 94, 98, 93, 88 },
+                new int[] { 410, 260, 210, 200 },
+                new string[] { "OFW", "VAWC", "PWD", "Youth", "Children", "Solo Parents", "Others" },
+                new int[] { 150, 120, 110, 100, 85, 75, 440 }
+            );
+        }
+        else // 2023
+        {
+            CurrentKpi = new KpiData
+            {
+                TotalClients = "890",
+                YearGrowth = "+30.8%",
+                AvgMonthly = "74",
+                TotalSectors = "9"
+            };
+
+            await Task.Delay(50);
+            await JSRuntime.InvokeVoidAsync("yearlyReportCharts.initCharts",
+                new int[] { 70, 72, 75, 80, 78, 76, 73, 71, 74, 78, 75, 68 },
+                new int[] { 340, 210, 180, 160 },
+                new string[] { "OFW", "VAWC", "PWD", "Youth", "Children", "Solo Parents", "Others" },
+                new int[] { 130, 100, 90, 85, 70, 60, 355 }
+            );
+        }
+    }
+
+    private void DownloadMonthlyPdf()
+    {
+        JSRuntime.InvokeVoidAsync("alert", $"Downloading Monthly Summary Report for {reportMonth} {reportYear} as PDF...");
+    }
+
+    private void DownloadYearlyPdf()
+    {
+        JSRuntime.InvokeVoidAsync("alert", $"Downloading Yearly Summary Report for {reportYear} as PDF...");
+    }
+
+    // Monthly Report Data Models
+    private List<SectorRow> SectorBreakdown = new()
+    {
+        new SectorRow { Name = "OFW", Count = 22, Percentage = 12.0 },
+        new SectorRow { Name = "VAWC", Count = 19, Percentage = 10.4 },
+        new SectorRow { Name = "PWD", Count = 17, Percentage = 9.3 },
+        new SectorRow { Name = "Youth", Count = 16, Percentage = 8.7 },
+        new SectorRow { Name = "Children", Count = 14, Percentage = 7.7 },
+        new SectorRow { Name = "Solo Parents", Count = 12, Percentage = 6.6 },
+        new SectorRow { Name = "Others", Count = 83, Percentage = 45.4 }
+    };
+
+    private List<FocalRow> FocalsList = new()
+    {
+        new FocalRow { Rank = "#1", Name = "Pedro Gomez", Username = "focal", Intakes = 41 },
+        new FocalRow { Rank = "#2", Name = "Liza Bautista", Username = "focal2", Intakes = 38 },
+        new FocalRow { Rank = "#3", Name = "Carlo Mendoza", Username = "focal3", Intakes = 20 }
+    };
+
+    private List<ProgressItem> AssistanceList = new()
+    {
+        new ProgressItem { Name = "Financial", Count = 70, MaxCount = 100 },
+        new ProgressItem { Name = "Material", Count = 44, MaxCount = 100 },
+        new ProgressItem { Name = "Psychosocial", Count = 37, MaxCount = 100 },
+        new ProgressItem { Name = "Referral", Count = 32, MaxCount = 100 }
+    };
+
+    private List<ProgressItem> ModesList = new()
+    {
+        new ProgressItem { Name = "Walk-In", Count = 94, MaxCount = 100 },
+        new ProgressItem { Name = "Referral", Count = 41, MaxCount = 100 },
+        new ProgressItem { Name = "On-Site", Count = 31, MaxCount = 100 },
+        new ProgressItem { Name = "Off-Site", Count = 17, MaxCount = 100 }
+    };
+
+    private class SectorRow
+    {
+        public string Name { get; set; } = "";
+        public int Count { get; set; }
+        public double Percentage { get; set; }
+    }
+
+    private class FocalRow
+    {
+        public string Rank { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Username { get; set; } = "";
+        public int Intakes { get; set; }
+    }
+
+    private class ProgressItem
+    {
+        public string Name { get; set; } = "";
+        public int Count { get; set; }
+        public int MaxCount { get; set; }
+        public int PercentOfMax => (int)Math.Round((double)Count / MaxCount * 100);
+    }
+
+    private class KpiData
+    {
+        public string TotalClients { get; set; } = "0";
+        public string YearGrowth { get; set; } = "0%";
+        public string AvgMonthly { get; set; } = "0";
+        public string TotalSectors { get; set; } = "0";
+    }
+}

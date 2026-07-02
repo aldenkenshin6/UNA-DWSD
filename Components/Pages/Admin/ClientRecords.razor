@@ -1,0 +1,526 @@
+@page "/admin/client-records"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="client-records-container">
+    <!-- Header Section -->
+    <div class="records-header">
+        <div class="header-left">
+            <h1 class="page-title">Client Records</h1>
+            <p class="records-count">@FilteredRecords.Count record(s) found</p>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-new-intake" @onclick="OpenNewIntakeModal">
+                <i class="bi bi-person-plus-fill"></i> New Intake
+            </button>
+            <button class="btn btn-export" @onclick="ExportData">
+                <i class="bi bi-file-earmark-excel"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-bar">
+        <div class="search-wrapper">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" 
+                   class="search-input" 
+                   placeholder="Search by name or PCN..." 
+                   @bind-value="SearchQuery" 
+                   @bind-value:event="oninput" 
+                   @onkeyup="ResetPagination" />
+        </div>
+        <div class="dropdowns-wrapper">
+            <div class="select-container">
+                <select class="filter-select" @bind="SelectedSector">
+                    <option value="All">All Sectors</option>
+                    @foreach (var sector in Sectors)
+                    {
+                        <option value="@sector">@sector</option>
+                    }
+                </select>
+            </div>
+            <div class="select-container">
+                <select class="filter-select" @bind="SelectedStatus">
+                    <option value="All">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Closed">Closed</option>
+                    <option value="For Follow-Up">For Follow-Up</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-container">
+        <table class="records-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>FULL NAME</th>
+                    <th>PCN</th>
+                    <th>SECTOR</th>
+                    <th>DATE</th>
+                    <th>ENCODED BY</th>
+                    <th>MODE</th>
+                    <th>STATUS</th>
+                    <th style="width: 100px; text-align: center;">ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (PaginatedRecords.Count == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="no-records-row">
+                            <i class="bi bi-inbox no-records-icon"></i>
+                            <p>No client records match your search or filter criteria.</p>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    int index = (CurrentPage - 1) * PageSize + 1;
+                    @foreach (var record in PaginatedRecords)
+                    {
+                        var localRecord = record; // Capture variable
+                        <tr>
+                            <td>@index</td>
+                            <td class="client-name">@localRecord.FullName</td>
+                            <td class="client-pcn">@localRecord.Pcn</td>
+                            <td>
+                                <div class="sector-badge-container">
+                                    <span class="badge sector-badge @GetSectorClass(localRecord.Sector)">
+                                        @if (localRecord.Sector == "Four ps")
+                                        {
+                                            @:4ps
+                                        }
+                                        else
+                                        {
+                                            @localRecord.Sector
+                                        }
+                                    </span>
+                                    @if (localRecord.IsSensitive)
+                                    {
+                                        <span class="badge sensitive-badge">
+                                            Is Sensitive
+                                        </span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="client-date">@localRecord.Date</td>
+                            <td class="client-encoded">@localRecord.EncodedBy</td>
+                            <td>
+                                <span class="badge mode-badge @GetModeClass(localRecord.Mode)">
+                                    @localRecord.Mode
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge status-badge @GetStatusClass(localRecord.Status)">
+                                    @localRecord.Status
+                                </span>
+                            </td>
+                            <td style="text-align: center;">
+                                <button class="btn btn-view" @onclick="() => ViewRecord(localRecord)">
+                                    View
+                                </button>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Section -->
+    @if (TotalPages > 1)
+    {
+        <div class="pagination-bar">
+            <div class="showing-text">
+                Showing @ShowingStart to @ShowingEnd of @FilteredRecords.Count
+            </div>
+            <div class="pagination-controls">
+                <button class="page-btn prev-btn" 
+                        disabled="@(CurrentPage == 1)" 
+                        @onclick="PrevPage">
+                    &larr; Prev
+                </button>
+                @for (int p = 1; p <= TotalPages; p++)
+                {
+                    var pageNumber = p;
+                    <button class="page-btn page-num-btn @(CurrentPage == pageNumber ? "active" : "")" 
+                            @onclick="() => GoToPage(pageNumber)">
+                        @pageNumber
+                    </button>
+                }
+                <button class="page-btn next-btn" 
+                        disabled="@(CurrentPage == TotalPages)" 
+                        @onclick="NextPage">
+                    Next &rarr;
+                </button>
+            </div>
+        </div>
+    }
+    else if (FilteredRecords.Count > 0)
+    {
+        <div class="pagination-bar">
+            <div class="showing-text">
+                Showing @ShowingStart to @ShowingEnd of @FilteredRecords.Count
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Detailed Client View Modal -->
+@if (SelectedRecord != null)
+{
+    <div class="modal-backdrop" @onclick="CloseModal">
+        <div class="client-modal-card" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <h2>Client Details</h2>
+                    <span class="modal-pcn">@SelectedRecord.Pcn</span>
+                </div>
+                <button class="modal-close-btn" @onclick="CloseModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-section-title">Personal Information</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Full Name</label>
+                        <div class="detail-val font-semibold">@SelectedRecord.FullName</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Sector</label>
+                        <div class="detail-val">
+                            <span class="badge sector-badge @GetSectorClass(SelectedRecord.Sector)">@SelectedRecord.Sector</span>
+                            @if (SelectedRecord.IsSensitive)
+                            {
+                                <span class="badge sensitive-badge">Is Sensitive</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Contact Number</label>
+                        <div class="detail-val">@SelectedRecord.ContactNo</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Gender / Age</label>
+                        <div class="detail-val">@SelectedRecord.Gender, @SelectedRecord.Age years old</div>
+                    </div>
+                </div>
+
+                <div class="detail-section-title">Case Metadata</div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Status</label>
+                        <div class="detail-val">
+                            <span class="badge status-badge @GetStatusClass(SelectedRecord.Status)">@SelectedRecord.Status</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Mode of Admission</label>
+                        <div class="detail-val">
+                            <span class="badge mode-badge @GetModeClass(SelectedRecord.Mode)">@SelectedRecord.Mode</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Date Registered</label>
+                        <div class="detail-val">@SelectedRecord.Date</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Encoded By</label>
+                        <div class="detail-val">@SelectedRecord.EncodedBy</div>
+                    </div>
+                </div>
+
+                <div class="detail-section-title">Address & Background Summary</div>
+                <div class="detail-notes">
+                    <div class="detail-item full-width">
+                        <label>Home Address</label>
+                        <div class="detail-val">@SelectedRecord.Address</div>
+                    </div>
+                    <div class="detail-item full-width mt-3">
+                        <label>Case Notes / Narrative Summary</label>
+                        <div class="detail-val note-text">@SelectedRecord.CaseNotes</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-modal-close" @onclick="CloseModal">Close Details</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- New Intake Modal -->
+@if (IsNewIntakeOpen)
+{
+    <div class="modal-backdrop" @onclick="CloseNewIntakeModal">
+        <div class="client-modal-card" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h2>New Intake Form</h2>
+                <button class="modal-close-btn" @onclick="CloseNewIntakeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form @onsubmit="SaveNewIntake">
+                    <div class="detail-section-title">Add Client Record</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label-required">Full Name</label>
+                            <input type="text" class="modal-input" @bind="NewClient.FullName" required placeholder="e.g. Juan dela Cruz" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-required">Sector</label>
+                            <select class="modal-input" @bind="NewClient.Sector" required>
+                                <option value="">Select Sector</option>
+                                @foreach (var sector in Sectors)
+                                {
+                                    <option value="@sector">@sector</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-required">Admission Mode</label>
+                            <select class="modal-input" @bind="NewClient.Mode" required>
+                                <option value="">Select Mode</option>
+                                <option value="Walk-In">Walk-In</option>
+                                <option value="Referral">Referral</option>
+                                <option value="On-Site">On-Site</option>
+                                <option value="Off-Site">Off-Site</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-required">Status</label>
+                            <select class="modal-input" @bind="NewClient.Status" required>
+                                <option value="Active">Active</option>
+                                <option value="Closed">Closed</option>
+                                <option value="For Follow-Up">For Follow-Up</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select class="modal-input" @bind="NewClient.Gender">
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" class="modal-input" @bind="NewClient.Age" min="0" max="150" />
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="text" class="modal-input" @bind="NewClient.ContactNo" placeholder="09XXXXXXXXX" />
+                        </div>
+                        <div class="form-group">
+                            <label>Is Sensitive Information?</label>
+                            <div class="checkbox-container">
+                                <input type="checkbox" id="isSensitiveNew" @bind="NewClient.IsSensitive" />
+                                <label for="isSensitiveNew" class="checkbox-label">Yes, flag as sensitive (requires authorization)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width mt-3">
+                        <label>Home Address</label>
+                        <input type="text" class="modal-input" @bind="NewClient.Address" placeholder="Barangay, City, Province" />
+                    </div>
+
+                    <div class="form-group full-width mt-3">
+                        <label>Initial Case Notes</label>
+                        <textarea class="modal-input modal-textarea" @bind="NewClient.CaseNotes" rows="3" placeholder="Describe the client's current situation and assistance requests..."></textarea>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-4">
+                        <button type="button" class="btn btn-secondary-outline" @onclick="CloseNewIntakeModal">Cancel</button>
+                        <button type="submit" class="btn btn-new-intake">Save Client Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string SearchQuery { get; set; } = "";
+    private string SelectedSector { get; set; } = "All";
+    private string SelectedStatus { get; set; } = "All";
+    
+    private int CurrentPage { get; set; } = 1;
+    private int PageSize { get; set; } = 10;
+    
+    private ClientRecord? SelectedRecord { get; set; } = null;
+    private bool IsNewIntakeOpen { get; set; } = false;
+    private ClientRecord NewClient { get; set; } = new();
+
+    private List<string> Sectors = new()
+    {
+        "VAWC", "PWD", "DFW", "Youth", "Solo Parents", "Older Person", "Children", "PDL", "PLHIV", "4PS"
+    };
+
+    private List<ClientRecord> Records = new()
+    {
+        new ClientRecord { Id = 1, FullName = "Maria Santos dela Rosa", Pcn = "PCN-2026-001", Sector = "VAWC", Date = "2026-01-15", EncodedBy = "Pedro Gomez", Mode = "Walk-In", Status = "Active", IsSensitive = true, Gender = "Female", Age = 34, ContactNo = "0917-123-4567", Address = "123 Mabini St., Ermita, Manila", CaseNotes = "Client is seeking protective custody and psycho-social support. Placed under temporary crisis center accommodation." },
+        new ClientRecord { Id = 2, FullName = "Pedro Reyes Villanueva", Pcn = "PCN-2026-002", Sector = "PWD", Date = "2026-01-18", EncodedBy = "Liza Bautista", Mode = "Referral", Status = "Active", IsSensitive = false, Gender = "Male", Age = 42, ContactNo = "0918-987-6543", Address = "45 Rizal Ave., Pasay City", CaseNotes = "Client referred for assistive device provision (wheelchair) and livelihood training support program." },
+        new ClientRecord { Id = 3, FullName = "Rosa Mendoza Garcia", Pcn = "PCN-2026-003", Sector = "DFW", Date = "2026-01-20", EncodedBy = "Pedro Gomez", Mode = "Walk-In", Status = "Closed", IsSensitive = false, Gender = "Female", Age = 28, ContactNo = "0922-333-4444", Address = "78 Del Pilar St., Malate, Manila", CaseNotes = "Deported Filipino Worker requesting financial aid. Educational assistance given for child; case resolved." },
+        new ClientRecord { Id = 4, FullName = "Carlo Bautista Tan", Pcn = "PCN-2026-004", Sector = "Youth", Date = "2026-01-22", EncodedBy = "Liza Bautista", Mode = "On-Site", Status = "For Follow-Up", IsSensitive = false, Gender = "Male", Age = 19, ContactNo = "0905-555-1234", Address = "101 Quirino Highway, Quezon City", CaseNotes = "Out-of-school youth seeking scholarship under DSWD educational assistance program. Awaiting complete school credentials." },
+        new ClientRecord { Id = 5, FullName = "Liza Dela Cruz Reyes", Pcn = "PCN-2026-005", Sector = "Solo Parents", Date = "2026-02-03", EncodedBy = "Pedro Gomez", Mode = "Walk-In", Status = "Active", IsSensitive = false, Gender = "Female", Age = 31, ContactNo = "0999-444-5555", Address = "55 Katipunan Ave., Quezon City", CaseNotes = "Solo parent requesting monthly supplemental milk/food subsidy and cash assistance. Documents submitted and verified." },
+        new ClientRecord { Id = 6, FullName = "Ramon Torres Sagun", Pcn = "PCN-2026-006", Sector = "Older Person", Date = "2026-02-10", EncodedBy = "Carlo Mendoza", Mode = "Off-Site", Status = "Active", IsSensitive = false, Gender = "Male", Age = 68, ContactNo = "0932-777-8888", Address = "Block 4 Lot 12, Barangay 178, Caloocan City", CaseNotes = "Senior citizen inquiring about social pension enrollment and medical subsidy for maintenance medications." },
+        new ClientRecord { Id = 7, FullName = "Elena Garcia Matunog", Pcn = "PCN-2026-007", Sector = "Children", Date = "2026-02-15", EncodedBy = "Pedro Gomez", Mode = "Referral", Status = "Active", IsSensitive = false, Gender = "Female", Age = 9, ContactNo = "0915-000-1111", Address = "22 Taft Ave., Manila (Care of Guardian)", CaseNotes = "Referred child-at-risk for nutritional rehabilitation program. Weekly feeding schedule and check-up scheduled." },
+        new ClientRecord { Id = 8, FullName = "Jose Villanueva Santos", Pcn = "PCN-2026-008", Sector = "PDL", Date = "2026-02-20", EncodedBy = "Liza Bautista", Mode = "Walk-In", Status = "For Follow-Up", IsSensitive = true, Gender = "Male", Age = 39, ContactNo = "0916-222-3333", Address = "33 Shaw Blvd., Mandaluyong City", CaseNotes = "Person Deprived of Liberty seeking integration assistance and psychological counseling. Scheduled for second therapy session." },
+        new ClientRecord { Id = 9, FullName = "Cristina Lopez Bansil", Pcn = "PCN-2026-009", Sector = "PLHIV", Date = "2026-03-01", EncodedBy = "Pedro Gomez", Mode = "On-Site", Status = "Active", IsSensitive = true, Gender = "Female", Age = 27, ContactNo = "0945-888-9999", Address = "90 Aurora Blvd., Quezon City", CaseNotes = "Invaluable treatment support and medical transport assistance requested. Client is currently receiving monthly DSWD healthcare vouchers." },
+        new ClientRecord { Id = 10, FullName = "Antonio Ramos Dizon", Pcn = "PCN-2026-010", Sector = "Four ps", Date = "2026-03-08", EncodedBy = "Carlo Mendoza", Mode = "Walk-In", Status = "Closed", IsSensitive = false, Gender = "Male", Age = 45, ContactNo = "0912-111-2222", Address = "Barangay Silangan, Quezon City", CaseNotes = "4Ps household beneficiary requested updating of family records to add newborn child. Update completed in database." },
+        new ClientRecord { Id = 11, FullName = "Juanito Valenzuela Luna", Pcn = "PCN-2026-011", Sector = "PWD", Date = "2026-03-12", EncodedBy = "Liza Bautista", Mode = "Walk-In", Status = "Active", IsSensitive = false, Gender = "Male", Age = 50, ContactNo = "0919-456-7890", Address = "Barangay Holy Spirit, Quezon City", CaseNotes = "Requesting educational assistance for deaf-mute daughter. Enrolled in special education sponsorship program." },
+        new ClientRecord { Id = 12, FullName = "Teresa Santos Cruz", Pcn = "PCN-2026-012", Sector = "VAWC", Date = "2026-03-15", EncodedBy = "Pedro Gomez", Mode = "On-Site", Status = "For Follow-Up", IsSensitive = true, Gender = "Female", Age = 29, ContactNo = "0921-222-3333", Address = "San Andres Bukid, Manila", CaseNotes = "Seeking legal aid and relocation assistance. Case under review by legal desk officer." },
+        new ClientRecord { Id = 13, FullName = "Miguel Lopez Mercado", Pcn = "PCN-2026-013", Sector = "Children", Date = "2026-03-19", EncodedBy = "Carlo Mendoza", Mode = "Referral", Status = "Closed", IsSensitive = false, Gender = "Male", Age = 12, ContactNo = "0917-888-7777", Address = "Paco, Manila (Care of Aunt)", CaseNotes = "Street child placed under community foster program. Monitoring reports confirm stable adjustive environment." },
+        new ClientRecord { Id = 14, FullName = "Anita Reyes Reyes", Pcn = "PCN-2026-014", Sector = "Older Person", Date = "2026-03-22", EncodedBy = "Liza Bautista", Mode = "Walk-In", Status = "Active", IsSensitive = false, Gender = "Female", Age = 73, ContactNo = "0999-555-4444", Address = "Barangay Commonwealth, Quezon City", CaseNotes = "Indigent senior citizen seeking financial grant for medical operation costs. Endorsement letter sent to DSWD regional director." },
+        new ClientRecord { Id = 15, FullName = "Ricardo Sanchez Diaz", Pcn = "PCN-2026-015", Sector = "Four ps", Date = "2026-03-25", EncodedBy = "Pedro Gomez", Mode = "Off-Site", Status = "Active", IsSensitive = false, Gender = "Male", Age = 48, ContactNo = "0915-333-4445", Address = "Tondo, Manila", CaseNotes = "Request for replacement of lost Cash Card. Endorsed to Land Bank of the Philippines for card replacement." },
+        new ClientRecord { Id = 16, FullName = "Sofia Castro Aquino", Pcn = "PCN-2026-016", Sector = "Youth", Date = "2026-03-28", EncodedBy = "Liza Bautista", Mode = "Walk-In", Status = "Active", IsSensitive = false, Gender = "Female", Age = 17, ContactNo = "0922-999-0000", Address = "Sampaloc, Manila", CaseNotes = "Teenager seeking referral for technical vocational training course (Tesda). Assessment completed." },
+        new ClientRecord { Id = 17, FullName = "Francisco Torres Ramos", Pcn = "PCN-2026-017", Sector = "PDL", Date = "2026-04-01", EncodedBy = "Carlo Mendoza", Mode = "On-Site", Status = "Closed", IsSensitive = false, Gender = "Male", Age = 36, ContactNo = "0928-111-2223", Address = "Pandacan, Manila", CaseNotes = "Requesting assistance for sustainable livelihood program capital. Capital released and client set up micro retail shop." },
+        new ClientRecord { Id = 18, FullName = "Gloria Macapagal Arroyo", Pcn = "PCN-2026-018", Sector = "Solo Parents", Date = "2026-04-05", EncodedBy = "Pedro Gomez", Mode = "Walk-In", Status = "For Follow-Up", IsSensitive = false, Gender = "Female", Age = 52, ContactNo = "0933-777-6666", Address = "Cubao, Quezon City", CaseNotes = "Seeking psychosocial therapy session for family distress management. Initial session scheduled." }
+    };
+
+    private List<ClientRecord> FilteredRecords
+    {
+        get
+        {
+            return Records
+                .Where(r => string.IsNullOrWhiteSpace(SearchQuery) || 
+                            r.FullName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) || 
+                            r.Pcn.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
+                .Where(r => SelectedSector == "All" || r.Sector == SelectedSector)
+                .Where(r => SelectedStatus == "All" || r.Status == SelectedStatus)
+                .ToList();
+        }
+    }
+
+    private List<ClientRecord> PaginatedRecords
+    {
+        get
+        {
+            return FilteredRecords
+                .Skip((CurrentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToList();
+        }
+    }
+
+    private int TotalPages => (int)Math.Ceiling((double)FilteredRecords.Count / PageSize);
+    
+    private int ShowingStart => FilteredRecords.Count == 0 ? 0 : (CurrentPage - 1) * PageSize + 1;
+    private int ShowingEnd => Math.Min(CurrentPage * PageSize, FilteredRecords.Count);
+
+    private void ResetPagination()
+    {
+        CurrentPage = 1;
+    }
+
+    private void PrevPage()
+    {
+        if (CurrentPage > 1)
+        {
+            CurrentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (CurrentPage < TotalPages)
+        {
+            CurrentPage++;
+        }
+    }
+
+    private void GoToPage(int page)
+    {
+        CurrentPage = page;
+    }
+
+    private void ViewRecord(ClientRecord record)
+    {
+        SelectedRecord = record;
+    }
+
+    private void CloseModal()
+    {
+        SelectedRecord = null;
+    }
+
+    private void OpenNewIntakeModal()
+    {
+        NewClient = new ClientRecord
+        {
+            Status = "Active",
+            Gender = "Female",
+            Age = 30
+        };
+        IsNewIntakeOpen = true;
+    }
+
+    private void CloseNewIntakeModal()
+    {
+        IsNewIntakeOpen = false;
+    }
+
+    private void SaveNewIntake()
+    {
+        int nextId = Records.Count + 1;
+        NewClient.Id = nextId;
+        NewClient.Pcn = $"PCN-2026-{(nextId):000}";
+        NewClient.Date = DateTime.Now.ToString("yyyy-MM-dd");
+        NewClient.EncodedBy = "Juan dela Cruz";
+
+        if (string.IsNullOrWhiteSpace(NewClient.Gender)) NewClient.Gender = "Female";
+        if (string.IsNullOrWhiteSpace(NewClient.Address)) NewClient.Address = "N/A";
+        if (string.IsNullOrWhiteSpace(NewClient.CaseNotes)) NewClient.CaseNotes = "New intake records created.";
+        if (string.IsNullOrWhiteSpace(NewClient.ContactNo)) NewClient.ContactNo = "N/A";
+
+        Records.Insert(0, NewClient);
+        CloseNewIntakeModal();
+        ResetPagination();
+        
+        JSRuntime.InvokeVoidAsync("alert", $"Client {NewClient.FullName} registered successfully with PCN: {NewClient.Pcn}");
+    }
+
+    private void ExportData()
+    {
+        JSRuntime.InvokeVoidAsync("alert", "Exporting client records data sheet in Excel format. Starting download...");
+    }
+
+    private string GetSectorClass(string sector)
+    {
+        return sector.ToLower().Replace(" ", "-");
+    }
+
+    private string GetModeClass(string mode)
+    {
+        return mode.ToLower().Replace(" ", "-").Replace("-", "");
+    }
+
+    private string GetStatusClass(string status)
+    {
+        return status.ToLower().Replace(" ", "-").Replace("-", "");
+    }
+
+    private class ClientRecord
+    {
+        public int Id { get; set; }
+        public string FullName { get; set; } = "";
+        public string Pcn { get; set; } = "";
+        public string Sector { get; set; } = "";
+        public string Date { get; set; } = "";
+        public string EncodedBy { get; set; } = "";
+        public string Mode { get; set; } = "";
+        public string Status { get; set; } = "";
+        public bool IsSensitive { get; set; }
+        
+        // Modal-only fields
+        public string Gender { get; set; } = "Female";
+        public int Age { get; set; } = 30;
+        public string ContactNo { get; set; } = "N/A";
+        public string Address { get; set; } = "N/A";
+        public string CaseNotes { get; set; } = "";
+    }
+}

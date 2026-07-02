@@ -21,6 +21,26 @@
       "PackagePath": "staticwebassets\\favicon.png"
     },
     {
+      "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\1.jpg",
+      "PackagePath": "staticwebassets\\image\\1.jpg"
+    },
+    {
+      "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\2.jpg",
+      "PackagePath": "staticwebassets\\image\\2.jpg"
+    },
+    {
+      "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\3.jpg",
+      "PackagePath": "staticwebassets\\image\\3.jpg"
+    },
+    {
+      "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\4.jpg",
+      "PackagePath": "staticwebassets\\image\\4.jpg"
+    },
+    {
+      "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\6.png",
+      "PackagePath": "staticwebassets\\image\\6.png"
+    },
+    {
       "Id": "C:\\Users\\alden\\source\\repos\\UNA1\\UNA1\\wwwroot\\image\\Logo.png",
       "PackagePath": "staticwebassets\\image\\Logo.png"
     },

@@ -1,0 +1,199 @@
+@page "/admin/dashboard"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="header-left">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Monday, June 29, 2026</p>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-outline-danger new-intake-btn">
+                <i class="bi bi-person-plus"></i> New Intake
+            </button>
+            <button class="btn btn-outline-secondary export-btn">
+                <i class="bi bi-download"></i> Export
+            </button>
+        </div>
+    </div>
+
+    <div class="summary-cards">
+        <div class="summary-card card-blue">
+            <div class="card-title">TOTAL CLIENTS</div>
+            <div class="card-value">1,284</div>
+            <div class="card-subtitle text-success">+48 this month</div>
+        </div>
+        <div class="summary-card card-green">
+            <div class="card-title">SERVED THIS MONTH</div>
+            <div class="card-value text-green">183</div>
+            <div class="card-subtitle text-success">+12% vs last month</div>
+        </div>
+        <div class="summary-card card-orange">
+            <div class="card-title">PENDING CASES</div>
+            <div class="card-value text-orange">37</div>
+            <div class="card-subtitle">Awaiting assessment</div>
+        </div>
+        <div class="summary-card card-red">
+            <div class="card-title">FOR FOLLOW-UP</div>
+            <div class="card-value text-red">21</div>
+            <div class="card-subtitle">Action required</div>
+        </div>
+        <div class="summary-card card-purple">
+            <div class="card-title">ACTIVE CASES</div>
+            <div class="card-value text-purple">89</div>
+            <div class="card-subtitle">Ongoing</div>
+        </div>
+    </div>
+
+    <div class="charts-row">
+        <div class="chart-card flex-2">
+            <div class="chart-header">
+                <h5 class="chart-title">Clients by Sector</h5>
+                <p class="chart-subtitle">Top 8 sectors by client volume</p>
+            </div>
+            <div class="chart-body">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+        <div class="chart-card flex-1">
+            <div class="chart-header">
+                <h5 class="chart-title">Assistance Type Distribution</h5>
+                <p class="chart-subtitle">Current year breakdown</p>
+            </div>
+            <div class="chart-body">
+                <canvas id="donutChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            <h5 class="table-title">Recent Intakes</h5>
+            <button class="btn btn-outline-danger btn-sm">View All &rarr;</button>
+        </div>
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>NAME</th>
+                        <th>SECTOR</th>
+                        <th>DATE</th>
+                        <th>ENCODED BY</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>   
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-weight-600">Maria Santos dela Rosa</td>
+                        <td>
+                            <span class="badge badge-vawc">VAWC</span>
+                            <span class="badge badge-sensitive"><i class="bi bi-exclamation-circle"></i> Sensitive</span>
+                        </td>
+                        <td>2026-01-15</td>
+                        <td>Pedro Gomez</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td><button class="btn-action">View</button></td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-600">Pedro Reyes Villanueva</td>
+                        <td><span class="badge badge-pwd">PWD</span></td>
+                        <td>2026-01-18</td>
+                        <td>Liza Bautista</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td><button class="btn-action">View</button></td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-600">Rosa Mendoza Garcia</td>
+                        <td><span class="badge badge-ofw">OFW</span></td>
+                        <td>2026-01-20</td>
+                        <td>Pedro Gomez</td>
+                        <td><span class="badge badge-closed">Closed</span></td>
+                        <td><button class="btn-action">View</button></td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-600">Carlo Bautista Tan</td>
+                        <td><span class="badge badge-youth">Youth</span></td>
+                        <td>2026-01-22</td>
+                        <td>Liza Bautista</td>
+                        <td><span class="badge badge-followup">For Follow-Up</span></td>
+                        <td><button class="btn-action">View</button></td>
+                    </tr>
+                    <tr>
+                        <td class="font-weight-600">Liza Dela Cruz Reyes</td>
+                        <td><span class="badge badge-solo">Solo Parents</span></td>
+                        <td>2026-02-03</td>
+                        <td>Pedro Gomez</td>
+                        <td><span class="badge badge-active">Active</span></td>
+                        <td><button class="btn-action">View</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="distribution-card">
+        <h5 class="table-title">Sector Distribution Summary</h5>
+        <div class="distribution-list">
+            <div class="dist-row">
+                <span class="dist-label">OFW</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-ofw" style="width: 80%"></div></div>
+                <span class="dist-val">182</span>
+                <span class="dist-pct">14.2%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">VAWC</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-vawc" style="width: 65%"></div></div>
+                <span class="dist-val">145</span>
+                <span class="dist-pct">11.3%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">PWD</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-pwd" style="width: 55%"></div></div>
+                <span class="dist-val">128</span>
+                <span class="dist-pct">9.97%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">Youth</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-youth" style="width: 50%"></div></div>
+                <span class="dist-val">117</span>
+                <span class="dist-pct">9.11%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">Children</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-children" style="width: 42%"></div></div>
+                <span class="dist-val">98</span>
+                <span class="dist-pct">7.63%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">Solo Parents</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-solo" style="width: 38%"></div></div>
+                <span class="dist-val">87</span>
+                <span class="dist-pct">6.78%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">Older Person</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-older" style="width: 32%"></div></div>
+                <span class="dist-val">76</span>
+                <span class="dist-pct">5.92%</span>
+            </div>
+            <div class="dist-row">
+                <span class="dist-label">Indigenous People</span>
+                <div class="progress-bar-container"><div class="progress-bar bg-indigenous" style="width: 25%"></div></div>
+                <span class="dist-val">55</span>
+                <span class="dist-pct">5.06%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("dashboardCharts.initCharts");
+        }
+    }
+}

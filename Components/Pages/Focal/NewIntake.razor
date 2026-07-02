@@ -1,0 +1,864 @@
+@page "/focal/new-intake"
+@layout UNA1.Components.Layout.FocalLayout
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+<div class="new-intake-container">
+    <!-- Header Section -->
+    <div class="intake-header">
+        <h1 class="page-title">New Client Intake</h1>
+        <p class="page-subtitle">DSWD General Intake Sheet (GIS Form: DSWD-PBS-GIS-011)</p>
+    </div>
+
+    <!-- Progressive Step Progress Tracker -->
+    <div class="step-tracker">
+        @for (int i = 1; i <= 6; i++)
+        {
+            var stepNum = i;
+            var stepLabel = GetStepLabel(stepNum);
+            <div class="step-node-wrapper">
+                <div class="step-node @GetStepNodeClass(stepNum)">
+                    @if (stepNum < CurrentStep)
+                    {
+                        <i class="bi bi-check-lg"></i>
+                    }
+                    else
+                    {
+                        <span>@stepNum</span>
+                    }
+                </div>
+                <div class="step-node-label @(CurrentStep == stepNum ? "active-label" : "")">@stepLabel</div>
+            </div>
+            @if (stepNum < 6)
+            {
+                <div class="step-line @(stepNum < CurrentStep ? "completed-line" : "")"></div>
+            }
+        }
+    </div>
+
+    <!-- Step Content Panel -->
+    <div class="intake-panel-card">
+        @if (CurrentStep == 1)
+        {
+            <!-- STEP 1: VISIT INFO -->
+            <div class="step-title">Step 1 — Visit Info</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label-required">Queue Number</label>
+                    <input type="text" class="form-input-box" @bind="Intake.QueueNumber" placeholder="e.g. Q-030" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">PCN (Client Control Number)</label>
+                    <input type="text" class="form-input-box" @bind="Intake.Pcn" placeholder="e.g. PCN-2026-271" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Date of Visit</label>
+                    <input type="date" class="form-input-box" @bind="Intake.DateOfVisit" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Time Start</label>
+                    <input type="text" class="form-input-box" @bind="Intake.TimeStart" placeholder="e.g. 08:47 PM" />
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label-required">Client Type</label>
+                    <div class="radio-group-horizontal">
+                        <label class="radio-label-container">
+                            <input type="radio" name="clientType" value="New" 
+                                   checked="@(Intake.ClientType == "New")" 
+                                   @onchange='() => Intake.ClientType = "New"' />
+                            <span class="custom-radio"></span>
+                            New
+                        </label>
+                        <label class="radio-label-container">
+                            <input type="radio" name="clientType" value="Returning" 
+                                   checked="@(Intake.ClientType == "Returning")" 
+                                   @onchange='() => Intake.ClientType = "Returning"' />
+                            <span class="custom-radio"></span>
+                            Returning
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label-required">Mode of Visit</label>
+                    <div class="radio-group-horizontal">
+                        <label class="radio-label-container">
+                            <input type="radio" name="modeOfVisit" value="Walk-In" 
+                                   checked="@(Intake.ModeOfVisit == "Walk-In")" 
+                                   @onchange='() => Intake.ModeOfVisit = "Walk-In"' />
+                            <span class="custom-radio"></span>
+                            Walk-In
+                        </label>
+                        <label class="radio-label-container">
+                            <input type="radio" name="modeOfVisit" value="On-Site" 
+                                   checked="@(Intake.ModeOfVisit == "On-Site")" 
+                                   @onchange='() => Intake.ModeOfVisit = "On-Site"' />
+                            <span class="custom-radio"></span>
+                            On-Site
+                        </label>
+                        <label class="radio-label-container">
+                            <input type="radio" name="modeOfVisit" value="Referral" 
+                                   checked="@(Intake.ModeOfVisit == "Referral")" 
+                                   @onchange='() => Intake.ModeOfVisit = "Referral"' />
+                            <span class="custom-radio"></span>
+                            Referral
+                        </label>
+                        <label class="radio-label-container">
+                            <input type="radio" name="modeOfVisit" value="Off-Site" 
+                                   checked="@(Intake.ModeOfVisit == "Off-Site")" 
+                                   @onchange='() => Intake.ModeOfVisit = "Off-Site"' />
+                            <span class="custom-radio"></span>
+                            Off-Site
+                        </label>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (CurrentStep == 2)
+        {
+            <!-- STEP 2: BENEFICIARY -->
+            <div class="step-title">Step 2 — Beneficiary</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label-required">Last Name</label>
+                    <input type="text" class="form-input-box" @bind="Intake.LastName" placeholder="Last Name" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">First Name</label>
+                    <input type="text" class="form-input-box" @bind="Intake.FirstName" placeholder="First Name" />
+                </div>
+                <div class="form-group">
+                    <label>Middle Name</label>
+                    <input type="text" class="form-input-box" @bind="Intake.MiddleName" placeholder="Middle Name" />
+                </div>
+                <div class="form-group">
+                    <label>Extension</label>
+                    <input type="text" class="form-input-box" @bind="Intake.Extension" placeholder="e.g. Jr., III" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label-required">Birthdate</label>
+                    <input type="date" class="form-input-box" 
+                           value="@FormatDate(Intake.Birthdate)" 
+                           @onchange="OnBirthdateChanged" />
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="text" class="form-input-box" disabled value="@(Intake.Age?.ToString() ?? "Auto")" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Sex</label>
+                    <select class="form-input-box" @bind="Intake.Sex">
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Civil Status</label>
+                    <select class="form-input-box" @bind="Intake.CivilStatus">
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Widowed">Widowed</option>
+                        <option value="Separated">Separated</option>
+                        <option value="Divorced">Divorced</option>
+                    </select>
+                </div>
+
+                <div class="section-divider full-width">COMPLETE ADDRESS</div>
+
+                <div class="form-group">
+                    <label class="form-label-required">House No./Street/Purok</label>
+                    <input type="text" class="form-input-box" @bind="Intake.HouseStreet" placeholder="e.g. Blk 1 Lot 2" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Barangay</label>
+                    <input type="text" class="form-input-box" @bind="Intake.Barangay" placeholder="Barangay" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">City/Municipality</label>
+                    <input type="text" class="form-input-box" @bind="Intake.CityMunicipality" placeholder="City/Municipality" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label-required">Province</label>
+                    <input type="text" class="form-input-box" @bind="Intake.Province" placeholder="Province" />
+                </div>
+                <div class="form-group full-width">
+                    <label class="form-label-required">Region</label>
+                    <select class="form-input-box" @bind="Intake.Region">
+                        <option value="Region XI (Davao Region)">Region XI (Davao Region)</option>
+                        <option value="NCR (National Capital Region)">NCR (National Capital Region)</option>
+                        <option value="Region I (Ilocos Region)">Region I (Ilocos Region)</option>
+                        <option value="Region II (Cagayan Valley)">Region II (Cagayan Valley)</option>
+                        <option value="Region III (Central Luzon)">Region III (Central Luzon)</option>
+                        <option value="Region IV-A (CALABARZON)">Region IV-A (CALABARZON)</option>
+                        <option value="Region IV-B (MIMAROPA)">Region IV-B (MIMAROPA)</option>
+                        <option value="Region V (Bicol Region)">Region V (Bicol Region)</option>
+                        <option value="Region VI (Western Visayas)">Region VI (Western Visayas)</option>
+                        <option value="Region VII (Central Visayas)">Region VII (Central Visayas)</option>
+                        <option value="Region VIII (Eastern Visayas)">Region VIII (Eastern Visayas)</option>
+                        <option value="Region IX (Zamboanga Peninsula)">Region IX (Zamboanga Peninsula)</option>
+                        <option value="Region X (Northern Mindanao)">Region X (Northern Mindanao)</option>
+                        <option value="Region XII (SOCCSKSARGEN)">Region XII (SOCCSKSARGEN)</option>
+                        <option value="Region XIII (Caraga)">Region XIII (Caraga)</option>
+                        <option value="BARMM (Bangsamoro Autonomous Region in Muslim Mindanao)">BARMM (Bangsamoro Autonomous Region in Muslim Mindanao)</option>
+                        <option value="CAR (Cordillera Administrative Region)">CAR (Cordillera Administrative Region)</option>
+                    </select>
+                </div>
+
+                <div class="section-divider full-width"></div>
+
+                <div class="form-group">
+                    <label class="form-label-required">Contact Number</label>
+                    <input type="text" class="form-input-box" @bind="Intake.ContactNumber" placeholder="09XX-XXX-XXXX" />
+                </div>
+                <div class="form-group">
+                    <label>Occupation</label>
+                    <input type="text" class="form-input-box" @bind="Intake.Occupation" placeholder="Occupation" />
+                </div>
+                <div class="form-group">
+                    <label>Monthly Income (₱)</label>
+                    <input type="number" class="form-input-box" @bind="Intake.MonthlyIncome" placeholder="e.g. 15000" />
+                </div>
+            </div>
+        }
+        else if (CurrentStep == 3)
+        {
+            <!-- STEP 3: REPRESENTATIVE -->
+            <div class="step-title">Step 3 — Representative</div>
+            <div class="rep-alert-box">
+                <i class="bi bi-info-circle-fill rep-alert-icon"></i>
+                <span>Fill in only if the beneficiary is represented by another person.</span>
+            </div>
+            
+            <div class="checkbox-container-wrap">
+                <input type="checkbox" id="hasRepCheck" @bind="Intake.HasRepresentative" />
+                <label for="hasRepCheck" class="checkbox-rep-label">This client is represented by a family member or representative</label>
+            </div>
+
+            @if (Intake.HasRepresentative)
+            {
+                <div class="form-grid mt-3">
+                    <div class="form-group">
+                        <label class="form-label-required">Last Name</label>
+                        <input type="text" class="form-input-box" @bind="Intake.RepLastName" placeholder="Last Name" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-required">First Name</label>
+                        <input type="text" class="form-input-box" @bind="Intake.RepFirstName" placeholder="First Name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Middle Name</label>
+                        <input type="text" class="form-input-box" @bind="Intake.RepMiddleName" placeholder="Middle Name" />
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="form-label-required">Address</label>
+                        <input type="text" class="form-input-box" @bind="Intake.RepAddress" placeholder="Address of Representative" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-required">Contact Number</label>
+                        <input type="text" class="form-input-box" @bind="Intake.RepContactNumber" placeholder="09XX-XXX-XXXX" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-required">Relationship to Beneficiary</label>
+                        <select class="form-input-box" @bind="Intake.RepRelationship">
+                            <option value="">-- Select --</option>
+                            <option value="Spouse">Spouse</option>
+                            <option value="Child">Child</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Sibling">Sibling</option>
+                            <option value="Grandparent">Grandparent</option>
+                            <option value="Relative">Relative</option>
+                            <option value="Guardian">Guardian</option>
+                            <option value="Legal Representative">Legal Representative</option>
+                        </select>
+                    </div>
+                </div>
+            }
+        }
+        else if (CurrentStep == 4)
+        {
+            <!-- STEP 4: SECTOR -->
+            <div class="step-title">Step 4 — Sector</div>
+            <p class="step-subtitle-label">Select the sector that best classifies this client:</p>
+            
+            <div class="sector-selection-grid">
+                @foreach (var sector in SectorsList)
+                {
+                    var sec = sector;
+                    <div class="sector-selection-card @(Intake.SelectedSector == sec.Name ? "selected" : "")" 
+                         @onclick="() => Intake.SelectedSector = sec.Name">
+                        <div class="sector-selection-icon-box">
+                            <i class="bi @sec.Icon"></i>
+                        </div>
+                        <span class="sector-selection-name">@sec.Name</span>
+                    </div>
+                }
+            </div>
+        }
+        else if (CurrentStep == 5)
+        {
+            <!-- STEP 5: ASSISTANCE -->
+            <div class="step-title">Step 5 — Assistance</div>
+            
+            <div class="detail-section-title mt-0">Type of Assistance / Services Requested</div>
+            <div class="assistance-checkbox-grid">
+                @foreach (var type in AssistanceTypes)
+                {
+                    var assType = type;
+                    <div class="assistance-checkbox-card @(Intake.SelectedAssistanceTypes.Contains(assType) ? "checked" : "")"
+                         @onclick="() => ToggleAssistance(assType)">
+                        <span class="custom-checkbox-box">
+                            @if (Intake.SelectedAssistanceTypes.Contains(assType))
+                            {
+                                <i class="bi bi-check-lg"></i>
+                            }
+                        </span>
+                        <span class="assistance-text">@assType</span>
+                    </div>
+                }
+            </div>
+
+            <div class="detail-section-title">Assistance Details</div>
+            <table class="assistance-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">#</th>
+                        <th>DESCRIPTION</th>
+                        <th style="width: 250px;">AMOUNT (₱)</th>
+                        <th style="width: 250px;">FUND SOURCE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int idx = 0; idx < Intake.AssistanceDetails.Count; idx++)
+                    {
+                        var localIdx = idx;
+                        var detail = Intake.AssistanceDetails[localIdx];
+                        <tr>
+                            <td>@(localIdx + 1)</td>
+                            <td>
+                                <input type="text" class="table-input" 
+                                       placeholder="Description" 
+                                       @bind="detail.Description" />
+                            </td>
+                            <td>
+                                <input type="number" class="table-input" 
+                                       placeholder="0.00" 
+                                       @bind="detail.Amount" />
+                            </td>
+                            <td>
+                                <select class="table-input" @bind="detail.FundSource">
+                                    <option value="Select">-- Select --</option>
+                                    <option value="GAA">GAA</option>
+                                    <option value="AICS">AICS</option>
+                                    <option value="Quick Response Fund">Quick Response Fund</option>
+                                    <option value="Donors">Donors</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="form-grid mt-4">
+                <div class="form-group">
+                    <label>Attending Focal / Social Worker</label>
+                    <input type="text" class="form-input-box" @bind="Intake.AttendingSocialWorker" placeholder="Name of Focal / Social Worker" />
+                </div>
+                <div class="form-group">
+                    <label>Approving Authority</label>
+                    <input type="text" class="form-input-box" @bind="Intake.ApprovingAuthority" placeholder="Section Chief / Head" />
+                </div>
+            </div>
+        }
+        else if (CurrentStep == 6)
+        {
+            <!-- STEP 6: REVIEW & SUBMIT -->
+            <div class="step-title">Step 6 — Review</div>
+            
+            <div class="review-summary-card">
+                <div class="review-summary-header">SUMMARY OF INTAKE INFORMATION</div>
+                <div class="review-summary-grid">
+                    <div class="review-summary-col">
+                        <div class="review-summary-item">
+                            <span class="summary-label">Queue Number:</span>
+                            <span class="summary-value">@Intake.QueueNumber</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Date of Visit:</span>
+                            <span class="summary-value">@(Intake.DateOfVisit?.ToString("yyyy-MM-dd") ?? "—")</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Client Type:</span>
+                            <span class="summary-value">@Intake.ClientType</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Full Name:</span>
+                            <span class="summary-value font-bold">@Intake.LastName, @Intake.FirstName @Intake.MiddleName @Intake.Extension</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Civil Status:</span>
+                            <span class="summary-value">@Intake.CivilStatus</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Occupation:</span>
+                            <span class="summary-value">@(string.IsNullOrWhiteSpace(Intake.Occupation) ? "—" : Intake.Occupation)</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Sector:</span>
+                            <span class="summary-value font-bold text-navy">@(string.IsNullOrWhiteSpace(Intake.SelectedSector) ? "Not selected" : Intake.SelectedSector)</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Social Worker:</span>
+                            <span class="summary-value">@(string.IsNullOrWhiteSpace(Intake.AttendingSocialWorker) ? "—" : Intake.AttendingSocialWorker)</span>
+                        </div>
+                    </div>
+                    <div class="review-summary-col">
+                        <div class="review-summary-item">
+                            <span class="summary-label">PCN:</span>
+                            <span class="summary-value font-mono">@Intake.Pcn</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Time Start:</span>
+                            <span class="summary-value">@Intake.TimeStart</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Mode of Visit:</span>
+                            <span class="summary-value">@Intake.ModeOfVisit</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Age / Sex:</span>
+                            <span class="summary-value">@(Intake.Age?.ToString() ?? "—") yrs / @Intake.Sex</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Contact:</span>
+                            <span class="summary-value">@(string.IsNullOrWhiteSpace(Intake.ContactNumber) ? "—" : Intake.ContactNumber)</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Monthly Income:</span>
+                            <span class="summary-value font-semibold">@(Intake.MonthlyIncome.HasValue ? $"₱{Intake.MonthlyIncome.Value:N2}" : "N/A")</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Assistance Types:</span>
+                            <span class="summary-value font-bold text-navy">@(Intake.SelectedAssistanceTypes.Count == 0 ? "None selected" : string.Join(", ", Intake.SelectedAssistanceTypes))</span>
+                        </div>
+                        <div class="review-summary-item">
+                            <span class="summary-label">Approving Authority:</span>
+                            <span class="summary-value">@(string.IsNullOrWhiteSpace(Intake.ApprovingAuthority) ? "—" : Intake.ApprovingAuthority)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sworn Declaration Banner -->
+            <div class="sworn-declaration-banner">
+                <span class="declaration-title">SWORN DECLARATION:</span>
+                <span class="declaration-text">I hereby declare that all information provided above is true and correct to the best of my knowledge and belief. I understand that any misrepresentation may be grounds for disqualification and legal action under applicable laws.</span>
+            </div>
+
+            <!-- Sworn Declaration Checkbox -->
+            <div class="sworn-checkbox-wrapper">
+                <label class="custom-checkbox-container">
+                    <input type="checkbox" @bind="IsSwornDeclarationChecked" />
+                    <span class="custom-checkbox-mark"></span>
+                    <span class="checkbox-label-text">I have read and understood the above declaration and confirm all provided information is true and correct.</span>
+                </label>
+            </div>
+
+            <!-- Data Privacy Notice Box -->
+            <div class="privacy-notice-card">
+                <div class="privacy-card-header">
+                    <i class="bi bi-shield-lock-fill"></i> Data Privacy Notice — RA 10173
+                </div>
+                <div class="privacy-card-body">
+                    <p class="privacy-text-content">
+                        I, the undersigned client, hereby give my informed consent to the Department of Social Welfare and Development — Community-Based Services Section (DSWD-CBSS) to collect, store, and process my personal information solely for the purpose of social welfare service delivery, monitoring, and evaluation, in accordance with Republic Act No. 10173 — Data Privacy Act of 2012 and its Implementing Rules and Regulations. I understand that my personal data will not be shared with third parties without my explicit consent, except as required by existing laws. I am aware of my rights as a data subject including the right to access, correct, and request erasure of my personal data by contacting the DSWD Data Protection Officer.
+                    </p>
+                    
+                    <div class="privacy-checkboxes-list">
+                        <div class="privacy-checkbox-row @(IsPrivacyReadChecked ? "checked-row-green" : "")" @onclick="() => IsPrivacyReadChecked = !IsPrivacyReadChecked">
+                            <span class="custom-check-box-indicator @(IsPrivacyReadChecked ? "checked" : "")">
+                                @if (IsPrivacyReadChecked)
+                                {
+                                    <i class="bi bi-check-lg"></i>
+                                }
+                            </span>
+                            <span class="privacy-checkbox-label">I have read and understood the Data Privacy Notice above.</span>
+                        </div>
+
+                        <div class="privacy-checkbox-row @(IsConsentGivenChecked ? "checked-row-green" : "")" @onclick="() => IsConsentGivenChecked = !IsConsentGivenChecked">
+                            <span class="custom-check-box-indicator @(IsConsentGivenChecked ? "checked" : "")">
+                                @if (IsConsentGivenChecked)
+                                {
+                                    <i class="bi bi-check-lg"></i>
+                                }
+                            </span>
+                            <span class="privacy-checkbox-label">I voluntarily give my consent for DSWD CBSS to collect and process my personal data for social welfare service purposes.</span>
+                        </div>
+
+                        <div class="privacy-checkbox-row @(IsRightsInformedChecked ? "checked-row-green" : "")" @onclick="() => IsRightsInformedChecked = !IsRightsInformedChecked">
+                            <span class="custom-check-box-indicator @(IsRightsInformedChecked ? "checked" : "")">
+                                @if (IsRightsInformedChecked)
+                                {
+                                    <i class="bi bi-check-lg"></i>
+                                }
+                            </span>
+                            <span class="privacy-checkbox-label">I have been informed of my rights as a data subject under RA 10173.</span>
+                        </div>
+                    </div>
+
+                    <div class="consent-sign-grid mt-4">
+                        <div class="form-group">
+                            <label>Consent Witnessed By</label>
+                            <input type="text" class="form-input-box-disabled" disabled value="@ConsentWitnessedBy" />
+                        </div>
+                        <div class="form-group">
+                            <label>Date and Time of Consent</label>
+                            <input type="text" class="form-input-box-disabled" disabled value="@SavedConsentDateTime" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Warning Box -->
+            @if (ShowConsentWarning)
+            {
+                <div class="consent-warning-box">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>All three consent checkboxes must be checked before submitting.</span>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Navigation Footer Controls -->
+    <div class="intake-footer-controls">
+        <div class="footer-left">
+            @if (CurrentStep == 1)
+            {
+                <button class="btn-intake btn-cancel" @onclick="CancelIntake">Cancel</button>
+            }
+            else
+            {
+                <button class="btn-intake btn-back" @onclick="PrevStep">&larr; Back</button>
+            }
+        </div>
+        <div class="footer-right">
+            <span class="step-indicator-text">Step @CurrentStep of 6</span>
+            @if (CurrentStep == 6)
+            {
+                <button class="btn-intake btn-submit-intake" @onclick="SubmitForm">Submit Intake</button>
+            }
+            else
+            {
+                <button class="btn-intake btn-next" @onclick="NextStep">Next &rarr;</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private int CurrentStep { get; set; } = 1;
+    private IntakeModel Intake { get; set; } = new();
+
+    private bool IsSwornDeclarationChecked { get; set; } = false;
+    private bool IsPrivacyReadChecked { get; set; } = false;
+    private bool IsConsentGivenChecked { get; set; } = false;
+    private bool IsRightsInformedChecked { get; set; } = false;
+    private bool ShowConsentWarning { get; set; } = false;
+    private string SavedConsentDateTime { get; set; } = "";
+
+    private string ConsentWitnessedBy => string.IsNullOrWhiteSpace(Intake.AttendingSocialWorker) ? "Juan dela Cruz" : Intake.AttendingSocialWorker;
+
+    private List<string> AssistanceTypes = new()
+    {
+        "Financial Assistance", "Food Assistance", "Funeral Assistance",
+        "Transportation", "Educational", "Family Food Packs",
+        "Hygiene Kits", "Assistive Device", "Psychosocial Support",
+        "Legal Referral", "Medical Referral", "Counseling"
+    };
+
+    private List<SectorItem> SectorsList = new()
+    {
+        new SectorItem { Name = "OFW", Icon = "bi-globe" },
+        new SectorItem { Name = "VAWC", Icon = "bi-shield-exclamation" },
+        new SectorItem { Name = "PWD", Icon = "bi-wheelchair" },
+        new SectorItem { Name = "Youth", Icon = "bi-person-arms-up" },
+        new SectorItem { Name = "Children", Icon = "bi-balloon" },
+        new SectorItem { Name = "Solo Parents", Icon = "bi-person-heart" },
+        new SectorItem { Name = "Older Person", Icon = "bi-eyeglasses" },
+        new SectorItem { Name = "Indigenous People", Icon = "bi-house-heart" },
+        new SectorItem { Name = "PLHIV", Icon = "bi-heart-pulse" },
+        new SectorItem { Name = "PDL", Icon = "bi-bank" },
+        new SectorItem { Name = "Child Support", Icon = "bi-heart" },
+        new SectorItem { Name = "4PS", Icon = "bi-cash-coin" },
+        new SectorItem { Name = "Others", Icon = "bi-three-dots" }
+    };
+
+    private string GetStepLabel(int stepNum)
+    {
+        return stepNum switch
+        {
+            1 => "Visit Info",
+            2 => "Beneficiary",
+            3 => "Representative",
+            4 => "Sector",
+            5 => "Assistance",
+            6 => "Review",
+            _ => ""
+        };
+    }
+
+    private string GetStepNodeClass(int stepNum)
+    {
+        if (stepNum == CurrentStep) return "active-node";
+        if (stepNum < CurrentStep) return "completed-node";
+        return "future-node";
+    }
+
+    private string FormatDate(DateTime? date)
+    {
+        return date?.ToString("yyyy-MM-dd") ?? "";
+    }
+
+    private void OnBirthdateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var date))
+        {
+            Intake.Birthdate = date;
+            var today = DateTime.Today;
+            var age = today.Year - date.Year;
+            if (date.Date > today.AddYears(-age)) age--;
+            Intake.Age = age;
+        }
+        else
+        {
+            Intake.Age = null;
+        }
+    }
+
+    private void ToggleAssistance(string type)
+    {
+        if (Intake.SelectedAssistanceTypes.Contains(type))
+        {
+            Intake.SelectedAssistanceTypes.Remove(type);
+        }
+        else
+        {
+            Intake.SelectedAssistanceTypes.Add(type);
+        }
+    }
+
+    private bool ValidateStep()
+    {
+        if (CurrentStep == 1)
+        {
+            if (string.IsNullOrWhiteSpace(Intake.QueueNumber))
+            {
+                ShowAlert("Please enter the Queue Number.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Intake.Pcn))
+            {
+                ShowAlert("Please enter the PCN (Client Control Number).");
+                return false;
+            }
+            if (!Intake.DateOfVisit.HasValue)
+            {
+                ShowAlert("Please select the Date of Visit.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Intake.TimeStart))
+            {
+                ShowAlert("Please enter the Time Start.");
+                return false;
+            }
+        }
+        else if (CurrentStep == 2)
+        {
+            if (string.IsNullOrWhiteSpace(Intake.LastName))
+            {
+                ShowAlert("Please enter the Beneficiary's Last Name.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Intake.FirstName))
+            {
+                ShowAlert("Please enter the Beneficiary's First Name.");
+                return false;
+            }
+            if (!Intake.Birthdate.HasValue)
+            {
+                ShowAlert("Please enter the Birthdate.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Intake.HouseStreet) || string.IsNullOrWhiteSpace(Intake.Barangay) ||
+                string.IsNullOrWhiteSpace(Intake.CityMunicipality) || string.IsNullOrWhiteSpace(Intake.Province))
+            {
+                ShowAlert("Please complete all Address fields.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(Intake.ContactNumber))
+            {
+                ShowAlert("Please enter the Contact Number.");
+                return false;
+            }
+        }
+        else if (CurrentStep == 3)
+        {
+            if (Intake.HasRepresentative)
+            {
+                if (string.IsNullOrWhiteSpace(Intake.RepLastName) || string.IsNullOrWhiteSpace(Intake.RepFirstName))
+                {
+                    ShowAlert("Please enter the Representative's full name.");
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(Intake.RepAddress))
+                {
+                    ShowAlert("Please enter the Representative's Address.");
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(Intake.RepContactNumber))
+                {
+                    ShowAlert("Please enter the Representative's Contact Number.");
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(Intake.RepRelationship))
+                {
+                    ShowAlert("Please select the Relationship to the Beneficiary.");
+                    return false;
+                }
+            }
+        }
+        else if (CurrentStep == 4)
+        {
+            if (string.IsNullOrWhiteSpace(Intake.SelectedSector))
+            {
+                ShowAlert("Please select a classification Sector card.");
+                return false;
+            }
+        }
+        else if (CurrentStep == 5)
+        {
+            if (Intake.SelectedAssistanceTypes.Count == 0)
+            {
+                ShowAlert("Please check at least one Type of Assistance.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void NextStep()
+    {
+        if (ValidateStep())
+        {
+            CurrentStep++;
+            if (CurrentStep == 6 && string.IsNullOrEmpty(SavedConsentDateTime))
+            {
+                SavedConsentDateTime = DateTime.Now.ToString("MMMM dd, yyyy 'at' h:mm tt");
+            }
+        }
+    }
+
+    private void PrevStep()
+    {
+        if (CurrentStep > 1)
+        {
+            CurrentStep--;
+        }
+    }
+
+    private void CancelIntake()
+    {
+        Navigation.NavigateTo("/admin/client-records");
+    }
+
+    private void SubmitForm()
+    {
+        if (!IsSwornDeclarationChecked || !IsPrivacyReadChecked || !IsConsentGivenChecked || !IsRightsInformedChecked)
+        {
+            ShowConsentWarning = true;
+            return;
+        }
+
+        ShowConsentWarning = false;
+        
+        var fullName = $"{Intake.FirstName} {Intake.LastName}";
+        JSRuntime.InvokeVoidAsync("alert", $"New Client Record for '{fullName}' (PCN: {Intake.Pcn}) has been successfully submitted and saved!");
+        Navigation.NavigateTo("/admin/client-records");
+    }
+
+    private void ShowAlert(string msg)
+    {
+        JSRuntime.InvokeVoidAsync("alert", msg);
+    }
+
+    private class IntakeModel
+    {
+        // Step 1: Visit Info
+        public string QueueNumber { get; set; } = "Q-030";
+        public string Pcn { get; set; } = "PCN-2026-271";
+        public DateTime? DateOfVisit { get; set; } = DateTime.Today;
+        public string TimeStart { get; set; } = DateTime.Now.ToString("hh:mm tt");
+        public string ClientType { get; set; } = "New";
+        public string ModeOfVisit { get; set; } = "Walk-In";
+
+        // Step 2: Beneficiary
+        public string LastName { get; set; } = "Dela Cruz";
+        public string FirstName { get; set; } = "Juan";
+        public string MiddleName { get; set; } = "Santos";
+        public string Extension { get; set; } = "Jr.";
+        public DateTime? Birthdate { get; set; }
+        public int? Age { get; set; }
+        public string Sex { get; set; } = "Female";
+        public string CivilStatus { get; set; } = "Single";
+        public string HouseStreet { get; set; } = "";
+        public string Barangay { get; set; } = "";
+        public string CityMunicipality { get; set; } = "Davao City";
+        public string Province { get; set; } = "Davao del Sur";
+        public string Region { get; set; } = "Region XI (Davao Region)";
+        public string ContactNumber { get; set; } = "";
+        public string Occupation { get; set; } = "";
+        public decimal? MonthlyIncome { get; set; }
+
+        // Step 3: Representative
+        public bool HasRepresentative { get; set; } = false;
+        public string RepLastName { get; set; } = "";
+        public string RepFirstName { get; set; } = "";
+        public string RepMiddleName { get; set; } = "";
+        public string RepAddress { get; set; } = "";
+        public string RepContactNumber { get; set; } = "";
+        public string RepRelationship { get; set; } = "";
+
+        // Step 4: Sector
+        public string SelectedSector { get; set; } = "";
+
+        // Step 5: Assistance
+        public List<string> SelectedAssistanceTypes { get; set; } = new();
+        public List<AssistanceDetail> AssistanceDetails { get; set; } = new()
+        {
+            new AssistanceDetail { Id = 1 },
+            new AssistanceDetail { Id = 2 },
+            new AssistanceDetail { Id = 3 }
+        };
+        public string AttendingSocialWorker { get; set; } = "";
+        public string ApprovingAuthority { get; set; } = "";
+    }
+
+    private class AssistanceDetail
+    {
+        public int Id { get; set; }
+        public string Description { get; set; } = "";
+        public decimal Amount { get; set; }
+        public string FundSource { get; set; } = "Select";
+    }
+
+    private class SectorItem
+    {
+        public string Name { get; set; } = "";
+        public string Icon { get; set; } = "";
+    }
+}
+

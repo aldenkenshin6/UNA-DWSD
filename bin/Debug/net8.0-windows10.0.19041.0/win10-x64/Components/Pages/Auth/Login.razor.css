@@ -1,0 +1,287 @@
+* {
+    box-sizing: border-box;
+}
+
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    /*    background: linear-gradient(135deg, #1e3a6f 0%, #2d5a9e 100%);*/
+    background-image: url('/image/1.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-image 3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    padding: 20px;
+    overflow: hidden;
+}
+
+    .login-container::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        /* Dark overlay */
+        background: rgba(0, 0, 0, 0.45);
+        /* Optional blur */
+        backdrop-filter: blur(5px);
+        z-index: 0;
+    }
+
+.login-card,
+.footer-text {
+    position: relative;
+    z-index: 1;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.card-header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e3a6f 0%, #2d5a9e 100%);
+    /*    background-image: url('/image/1.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;*/
+    padding: 40px 30px;
+    text-align: center;
+    color: white;
+    transition: background-image 3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* border-bottom: 4px solid #C0504D; */
+}
+
+.card-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 5px;
+    background:
+        linear-gradient(to right,
+            blue 0 33.33%,
+            red 33.33% 66.66%,
+            yellow 66.66% 100%);
+}
+
+.card-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(23, 23, 24, 0.45);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.card-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+.una-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    z-index: 1;
+}
+
+.una-title {
+    font-size: 44px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    letter-spacing: 2px;
+    color: white;
+}
+
+.una-subtitle {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 0 0 4px 0;
+    opacity: 0.95;
+}
+
+.una-description {
+    font-size: 12px;
+    font-weight: 300;
+    margin: 0;
+    opacity: 0.85;
+}
+
+.card-body {
+    background: white;
+    padding: 35px 30px;
+}
+
+.form-header {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: #666;
+    margin-bottom: 28px;
+    padding-bottom: 0;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d5d5d5;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.25s ease;
+    background-color: #f8f8f8;
+    color: #333;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #1f3a6f;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(31, 58, 111, 0.12);
+}
+
+.form-input::placeholder {
+    color: #999;
+}
+
+.form-input::-ms-reveal,
+.form-input::-ms-clear {
+    display: none;
+}
+
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrapper .form-input {
+    padding-right: 45px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: #666;
+}
+
+.signin-button {
+    width: 100%;
+    padding: 13px;
+    background: #C0504D;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 12px;
+    box-shadow: 0 4px 12px rgba(192, 80, 77, 0.2);
+}
+
+.signin-button:hover {
+    background: #a94542;
+    box-shadow: 0 6px 16px rgba(192, 80, 77, 0.28);
+    transform: translateY(-1px);
+}
+
+.signin-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(192, 80, 77, 0.15);
+}
+
+.footer-text {
+    margin-top: 24px;
+    bottom: 15px;
+    color: rgba(255, 255, 255, 0.774);
+    font-size: 12px;
+    text-align: center;
+    width: 100%;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+    .login-card {
+        max-width: 100%;
+        border-radius: 12px;
+    }
+
+    .card-header {
+        padding: 30px 20px;
+    }
+
+    .card-body {
+        padding: 25px 20px;
+    }
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #fde8e8;
+    color: #9b1c1c;
+    border: 1px solid #f8b4b4;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.error-icon {
+    flex-shrink: 0;
+    color: #e02424;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

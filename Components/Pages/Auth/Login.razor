@@ -2,70 +2,126 @@
 @inject NavigationManager Navigation
 
 <div class="login-container">
-    <div class="login-header">
-        <div class="una-logo">
-            <img width="60" height="60" viewBox="0 0 60 60" src="image/Logo.png" fill="none">
-        </div>
-        <h1 class="una-title">UNA</h1>
-        <p class="una-subtitle">Unified Network for Assistance</p>
-        <p class="una-description">A Data-Driven Client Management System</p>
-    </div>
-
-    <div class="login-form-container">
-        <div class="form-header">DSWD — Community-Based Services Section</div>
-        
-        <form>
-            <div class="form-group">
-                <label for="username" class="form-label">USERNAME</label>
-                <input type="text" id="username" class="form-input" placeholder="Enter username" />
+    <div class="login-card">
+        <div class="card-header">
+            <div class="una-logo">  
+                <img src="/image/Logo.png" alt="UNA logo" width="80" height="80" />
             </div>
-
-            <div class="form-group">
-                <label for="password" class="form-label">PASSWORD</label>
-                <div class="password-input-wrapper">
-                    <input type="password" id="password" class="form-input" placeholder="Enter password" />
-                    <button type="button" class="password-toggle" onclick="togglePassword()">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                    </button>
+            <h1 class="una-title">UNA</h1>
+            <p class="una-subtitle">Unified Network for Assistance</p>
+            <p class="una-description">A Data-Driven Client Management System</p>
+        </div>
+        <div class="card-body">
+            <div class="form-header">DSWD — Community-Based Services Section</div>
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-message">
+                    <svg class="error-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>@errorMessage</span>
                 </div>
-            </div>
-
-            <button type="submit" class="signin-button">Sign In →</button>
-        </form>
-
-        <div class="demo-credentials">
-            <div class="demo-title">Demo Credentials</div>
-            <div class="demo-item">
-                <span class="demo-role">admin</span> / <span class="demo-password">dswd2026</span> <span class="demo-label">(Administrator)</span>
-            </div>
-            <div class="demo-item">
-                <span class="demo-role">sw</span> / <span class="demo-password">dswd2026</span> <span class="demo-label">(Social Worker)</span>
-            </div>
-            <div class="demo-item">
-                <span class="demo-role">encoder</span> / <span class="demo-password">dswd2026</span> <span class="demo-label">(Encoder)</span>
-            </div>
-            <div class="demo-item">
-                <span class="demo-role">supervisor</span> / <span class="demo-password">dswd2026</span> <span class="demo-label">(Supervisor)</span>
-            </div>
+            }
+            <form @onsubmit="LoginCheck" @onsubmit:preventDefault=true>
+                <div class="form-group">
+                    <label for="username" class="form-label">USERNAME</label>
+                    <input type="text" @bind="username" id="username" class="form-input" placeholder="Enter username" required/>
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">PASSWORD</label>
+                    <div class="password-input-wrapper">
+                        <input type="@passwordInputType" @bind="password" id="password" class="form-input" placeholder="Enter password" required/>
+                        <button type="button" class="password-toggle" @onclick="TogglePassword">
+                            @if (passwordInputType == "password")
+                            {
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            }
+                            else
+                            {
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            }
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="signin-button">Sign In →</button>
+            </form>
         </div>
     </div>
+    <div class="footer-text">DSWD-CBSS UNA System v1.0 — Authorized Personnel Only</div>
 </div>
 
 @code {
+
+    private string? username;
+    private string? password;
+    private string? errorMessage;
+    private string passwordInputType = "password";
+    
     private void TogglePassword()
     {
-        // JavaScript will handle this
+        passwordInputType = passwordInputType == "password" ? "text" : "password";
+    }
+    public void LoginCheck()
+    {
+        errorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            errorMessage = "Please enter both username and password.";
+            return;
+        }
+
+        if (username == "admin" && password == "password123")
+        {
+            Navigation.NavigateTo("/admin/dashboard");
+            return;
+        }
+        if (username == "super admin" && password == "password123")
+        {
+            Navigation.NavigateTo("/superadmin/dashboard");   
+            return;
+        }        
+        if (username == "focal" && password == "password123")
+        {
+            Navigation.NavigateTo("/focal/dashboard");
+            return;
+        }
+
+        errorMessage = "Incorrect username or password. Please try again.";
     }
 }
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('password');
-        const isPassword = passwordInput.type === 'password';
-        passwordInput.type = isPassword ? 'text' : 'password';
-    }
+
+    const images = [
+        "/image/1.jpg",
+        "/image/2.jpg",
+        "/image/3.jpg",
+        "/image/4.jpg"
+    ];
+
+    // Preload
+    images.forEach(src => {
+        const img = new Image();
+        img.src = src;
+    });
+
+    const background = document.querySelector(".login-container");
+    let index = 0;
+  
+    background.style.backgroundImage = `url('${images[0]}')`;
+
+    setInterval(() => {
+        index = (index + 1) % images.length;
+        background.style.backgroundImage = `url('${images[index]}')`;
+    }, 6000);
 </script>
 

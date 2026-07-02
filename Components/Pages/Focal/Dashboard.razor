@@ -1,0 +1,349 @@
+@page "/focal/dashboard"
+@layout UNA1.Components.Layout.FocalLayout
+@inject IJSRuntime JSRuntime
+
+<div class="focal-dashboard-container">
+    <!-- Welcome Header Section -->
+    <div class="dashboard-welcome-header">
+        <h1 class="welcome-title">Good afternoon, Pedro.</h1>
+        <p class="welcome-subtitle">Here is your intake summary for today.</p>
+    </div>
+
+    <!-- Intake Summary Cards -->
+    <div class="summary-cards-row">
+        <div class="summary-card border-blue">
+            <div class="card-label">MY INTAKES TODAY</div>
+            <div class="card-value text-blue">3</div>
+            <div class="card-desc">June 23, 2026</div>
+        </div>
+        <div class="summary-card border-green">
+            <div class="card-label">MY INTAKES THIS MONTH</div>
+            <div class="card-value text-green">24</div>
+            <div class="card-desc">June 2026</div>
+        </div>
+        <div class="summary-card border-red">
+            <div class="card-label">TOTAL RECORDS SUBMITTED</div>
+            <div class="card-value text-red">138</div>
+            <div class="card-desc">All Time</div>
+        </div>
+    </div>
+
+    <!-- Center Action Button -->
+    <div class="center-action-area">
+        <a href="/focal/new-intake" class="btn-start-intake" style="text-decoration: none;">
+            <i class="bi bi-person-plus-fill"></i> Start New Intake
+        </a>
+    </div>
+
+    <!-- My Recent Submissions Table Card -->
+    <div class="recent-submissions-card">
+        <div class="card-header-bar">
+            <h2 class="card-title">My Recent Submissions</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th>NAME</th>
+                        <th>SECTOR</th>
+                        <th>DATE</th>
+                        <th>MODE</th>
+                        <th>STATUS</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var client in ClientsList)
+                    {
+                        var currentClient = client;
+                        <tr>
+                            <td class="client-name font-semibold">@currentClient.Name</td>
+                            <td>
+                                <span class="badge sector-badge @GetSectorClass(currentClient.Sector)">
+                                    @currentClient.Sector
+                                </span>
+                            </td>
+                            <td class="client-date">@currentClient.Date</td>
+                            <td>
+                                <span class="mode-text @GetModeClass(currentClient.Mode)">
+                                    @currentClient.Mode
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge status-badge @GetStatusClass(currentClient.Status)">
+                                    @currentClient.Status
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn-view-action" @onclick="() => OpenModal(currentClient)">
+                                    View
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dialog -->
+@if (isModalOpen && selectedClient != null)
+{
+    <div class="modal-backdrop" @onclick="CloseModal"></div>
+    <div class="modal-dialog-container animated-scale-up">
+        <!-- Modal Header -->
+        <div class="modal-dialog-header">
+            <h3 class="modal-dialog-title">Record &mdash; @selectedClient.CaseCode</h3>
+            <button class="btn-modal-close-icon" @onclick="CloseModal">&times;</button>
+        </div>
+
+        <!-- Warning Alert Banner -->
+        <div class="modal-warning-banner">
+            <div class="banner-icon-wrapper">
+                <i class="bi bi-shield-fill-exclamation"></i>
+            </div>
+            <div class="banner-text">
+                <strong>SENSITIVE PERSONAL DATA</strong>
+                <p>This record contains sensitive personal information as classified under RA 10173 Section 3(t). Unauthorized access, disclosure, or misuse of this data is a punishable offense under the Data Privacy Act of 2012. Your access to this record has been logged.</p>
+            </div>
+        </div>
+
+        <!-- Profile / Quick Stats Section -->
+        <div class="modal-profile-section">
+            <div class="avatar-circle">
+                @selectedClient.Name.Substring(0, 1)
+            </div>
+            <div class="profile-meta">
+                <h4 class="profile-name">@selectedClient.Name</h4>
+                <span class="profile-casecode">@selectedClient.CaseCode</span>
+                <div class="profile-badges">
+                    <span class="badge sector-badge @GetSectorClass(selectedClient.Sector)">@selectedClient.Sector</span>
+                    <span class="badge status-badge @GetStatusClass(selectedClient.Status)">@selectedClient.Status</span>
+                    <span class="badge sensitive-outline-badge">Sensitive</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Two Column Information -->
+        <div class="modal-info-grid">
+            <!-- Left: Personal Information -->
+            <div class="info-column">
+                <h5 class="info-column-title">PERSONAL INFORMATION</h5>
+                <div class="info-row">
+                    <label>Full Name</label>
+                    <span>@selectedClient.Name</span>
+                </div>
+                <div class="info-row">
+                    <label>Age / Sex</label>
+                    <span>@selectedClient.Age / @selectedClient.Sex</span>
+                </div>
+                <div class="info-row">
+                    <label>Civil Status</label>
+                    <span>@selectedClient.CivilStatus</span>
+                </div>
+                <div class="info-row">
+                    <label>Occupation</label>
+                    <span>@selectedClient.Occupation</span>
+                </div>
+                <div class="info-row">
+                    <label>Monthly Income</label>
+                    <span>@selectedClient.MonthlyIncome</span>
+                </div>
+                <div class="info-row">
+                    <label>Contact Number</label>
+                    <span>@selectedClient.ContactNumber</span>
+                </div>
+                <div class="info-row">
+                    <label>Address</label>
+                    <span>@selectedClient.Address</span>
+                </div>
+            </div>
+
+            <!-- Right: Case Information -->
+            <div class="info-column">
+                <h5 class="info-column-title">CASE INFORMATION</h5>
+                <div class="info-row">
+                    <label>Date of Visit</label>
+                    <span>@selectedClient.Date</span>
+                </div>
+                <div class="info-row">
+                    <label>Mode of Visit</label>
+                    <span>@selectedClient.Mode</span>
+                </div>
+                <div class="info-row">
+                    <label>Encoded By (Focal)</label>
+                    <span>@selectedClient.EncodedBy</span>
+                </div>
+                <div class="info-row">
+                    <label>Current Status</label>
+                    <span>@selectedClient.Status</span>
+                </div>
+                <div class="info-row">
+                    <label>Barangay</label>
+                    <span>@selectedClient.Barangay</span>
+                </div>
+                <div class="info-row">
+                    <label>City</label>
+                    <span>@selectedClient.City</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-dialog-footer">
+            <button class="btn-modal-close" @onclick="CloseModal">Close</button>
+        </div>
+    </div>
+}
+
+@code {
+    private bool isModalOpen = false;
+    private ClientRecord? selectedClient;
+
+    private void OpenModal(ClientRecord client)
+    {
+        selectedClient = client;
+        isModalOpen = true;
+    }
+
+    private void CloseModal()
+    {
+        isModalOpen = false;
+        selectedClient = null;
+    }
+
+    private string GetSectorClass(string sector)
+    {
+        return sector.ToLower().Replace(" ", "-");
+    }
+
+    private string GetStatusClass(string status)
+    {
+        return status.ToLower();
+    }
+
+    private string GetModeClass(string mode)
+    {
+        return mode.ToLower().Replace("-", "");
+    }
+
+    private List<ClientRecord> ClientsList = new()
+    {
+        new ClientRecord
+        {
+            CaseCode = "PCN-2025-001",
+            Name = "Maria Santos dela Rosa",
+            Sector = "VAWC",
+            Date = "2025-01-15",
+            Mode = "Walk-In",
+            Status = "Active",
+            Age = "34 yrs",
+            Sex = "Female",
+            CivilStatus = "Separated",
+            Occupation = "Vendor",
+            MonthlyIncome = "P8,500",
+            ContactNumber = "09171234567",
+            Address = "123 Rizal St., Toril",
+            EncodedBy = "Pedro Gomez",
+            Barangay = "Toril",
+            City = "Davao City"
+        },
+        new ClientRecord
+        {
+            CaseCode = "PCN-2025-002",
+            Name = "Rosa Mendoza Garcia",
+            Sector = "OFW",
+            Date = "2025-01-20",
+            Mode = "Walk-In",
+            Status = "Closed",
+            Age = "29 yrs",
+            Sex = "Female",
+            CivilStatus = "Married",
+            Occupation = "Housewife",
+            MonthlyIncome = "P5,000",
+            ContactNumber = "09187654321",
+            Address = "456 MacArthur Highway, Matina",
+            EncodedBy = "Pedro Gomez",
+            Barangay = "Matina",
+            City = "Davao City"
+        },
+        new ClientRecord
+        {
+            CaseCode = "PCN-2025-003",
+            Name = "Liza Dela Cruz Reyes",
+            Sector = "Solo Parents",
+            Date = "2025-02-03",
+            Mode = "Walk-In",
+            Status = "Active",
+            Age = "42 yrs",
+            Sex = "Female",
+            CivilStatus = "Widowed",
+            Occupation = "Laundry Worker",
+            MonthlyIncome = "P6,000",
+            ContactNumber = "09201112222",
+            Address = "789 Bonifacio St., Buhangin",
+            EncodedBy = "Pedro Gomez",
+            Barangay = "Buhangin",
+            City = "Davao City"
+        },
+        new ClientRecord
+        {
+            CaseCode = "PCN-2025-004",
+            Name = "Elena Garcia Matunog",
+            Sector = "Children",
+            Date = "2025-02-15",
+            Mode = "Referral",
+            Status = "Active",
+            Age = "10 yrs",
+            Sex = "Female",
+            CivilStatus = "Single",
+            Occupation = "Student",
+            MonthlyIncome = "N/A",
+            ContactNumber = "09094445555",
+            Address = "321 Roxas Ave., Central",
+            EncodedBy = "Pedro Gomez",
+            Barangay = "Roxas",
+            City = "Davao City"
+        },
+        new ClientRecord
+        {
+            CaseCode = "PCN-2025-005",
+            Name = "Cristina Lopez Bansil",
+            Sector = "PLHIV",
+            Date = "2025-05-01",
+            Mode = "On-Site",
+            Status = "Active",
+            Age = "28 yrs",
+            Sex = "Female",
+            CivilStatus = "Single",
+            Occupation = "Call Center Agent",
+            MonthlyIncome = "P22,000",
+            ContactNumber = "09356667777",
+            Address = "654 Bajada Rd., Buhangin",
+            EncodedBy = "Pedro Gomez",
+            Barangay = "Buhangin",
+            City = "Davao City"
+        }
+    };
+
+    private class ClientRecord
+    {
+        public string CaseCode { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Sector { get; set; } = "";
+        public string Date { get; set; } = "";
+        public string Mode { get; set; } = "";
+        public string Status { get; set; } = "";
+        public string Age { get; set; } = "";
+        public string Sex { get; set; } = "";
+        public string CivilStatus { get; set; } = "";
+        public string Occupation { get; set; } = "";
+        public string MonthlyIncome { get; set; } = "";
+        public string ContactNumber { get; set; } = "";
+        public string Address { get; set; } = "";
+        public string EncodedBy { get; set; } = "";
+        public string Barangay { get; set; } = "";
+        public string City { get; set; } = "";
+    }
+}

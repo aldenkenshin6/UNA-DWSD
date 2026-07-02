@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>UNA1</title>
+    <base href="/" />
+    <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="UNA1.styles.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="status-bar-safe-area"></div>
+
+    <div id="app">Loading...</div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+    
+    <script>
+        window.dashboardCharts = {
+            initCharts: function () {
+                // Clients by Sector Bar Chart
+                const barCtx = document.getElementById('barChart');
+                if (barCtx) {
+                    new Chart(barCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['OFW', 'VAWC', 'PWD', 'Youth', 'Children', 'Solo Parents', 'Older Person', 'Indigenous'],
+                            datasets: [{
+                                label: 'Clients',
+                                data: [182, 145, 128, 117, 98, 87, 76, 55],
+                                backgroundColor: '#1C355E',
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { borderDash: [4, 4] } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+
+                // Assistance Type Donut Chart
+                const donutCtx = document.getElementById('donutChart');
+                if (donutCtx) {
+                    new Chart(donutCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Financial', 'Material', 'Psychosocial', 'Referral'],
+                            datasets: [{
+                                data: [38, 24, 20, 18],
+                                backgroundColor: ['#1C355E', '#C62828', '#F57C00', '#2E7D32'],
+                                borderWidth: 0,
+                                cutout: '75%'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: { usePointStyle: true, boxWidth: 8 }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        window.descriptiveCharts = {
+            initCharts: function () {
+                // 1. Monthly Volume Bar Chart
+                const monthlyCtx = document.getElementById('monthlyVolumeChart');
+                if (monthlyCtx) {
+                    new Chart(monthlyCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                            datasets: [{
+                                data: [182, 145, 156, 162, 171, 158, 142, 151, 168, 175, 182, 148],
+                                backgroundColor: '#1C355E',
+                                hoverBackgroundColor: '#2B6CB0',
+                                borderRadius: 4,
+                                barPercentage: 0.6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (context) {
+                                            return 'Clients : ' + context.raw;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    min: 100,
+                                    max: 220,
+                                    ticks: {
+                                        stepSize: 30
+                                    },
+                                    grid: { borderDash: [4, 4], color: '#E2E8F0' }
+                                },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+
+                // 2. Sector Distribution Horizontal Bar Chart
+                const sectorCtx = document.getElementById('sectorDistChart');
+                if (sectorCtx) {
+                    new Chart(sectorCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['OFW', 'PWD', 'Children', 'Older Person', '4PS', 'PLHIV', 'Others'],
+                            datasets: [{
+                                data: [182, 145, 129, 98, 78, 62, 48],
+                                backgroundColor: [
+                                    '#805AD5', // OFW - Purple
+                                    '#E53E3E', // PWD - Red
+                                    '#3182CE', // Children - Blue
+                                    '#319795', // Older Person - Teal
+                                    '#DD6B20', // 4PS - Orange
+                                    '#2F855A', // PLHIV - Green
+                                    '#ED64A6'  // Others - Pink
+                                ],
+                                borderRadius: 4,
+                                barPercentage: 0.7
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                x: {
+                                    min: 0,
+                                    max: 200,
+                                    ticks: { stepSize: 50 },
+                                    grid: { color: '#E2E8F0' }
+                                },
+                                y: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+
+                // 3. Year-Over-Year Comparison Line Chart
+                const yoyCtx = document.getElementById('yoyComparisonChart');
+                if (yoyCtx) {
+                    new Chart(yoyCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['2022', '2023', '2024', '2025'],
+                            datasets: [{
+                                data: [680, 890, 1080, 1284],
+                                borderColor: '#1A365D',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.1,
+                                pointBackgroundColor: '#2B6CB0',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 6,
+                                pointHoverRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: {
+                                    min: 600,
+                                    max: 1400,
+                                    ticks: { stepSize: 200 },
+                                    grid: { borderDash: [4, 4], color: '#E2E8F0' }
+                                },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        window.predictiveCharts = {
+            initCharts: function () {
+                const ctx = document.getElementById('demandForecastChart');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                            datasets: [
+                                {
+                                    label: 'Actual',
+                                    data: [182, 145, 156, 162, null, null, null, null, null, null, null, null],
+                                    borderColor: '#1C355E',
+                                    borderWidth: 3,
+                                    fill: false,
+                                    tension: 0.1,
+                                    pointBackgroundColor: '#2B6CB0',
+                                    pointBorderColor: '#FFFFFF',
+                                    pointBorderWidth: 2,
+                                    pointRadius: 6,
+                                    pointHoverRadius: 8
+                                },
+                                {
+                                    label: 'ML Forecast',
+                                    data: [null, null, null, 162, 171, 182, 196, 204, 211, 208, 220, 226],
+                                    borderColor: '#C62828',
+                                    borderWidth: 3,
+                                    borderDash: [5, 5],
+                                    fill: false,
+                                    tension: 0.1,
+                                    pointBackgroundColor: '#E53E3E',
+                                    pointBorderColor: '#FFFFFF',
+                                    pointBorderWidth: 2,
+                                    pointRadius: 6,
+                                    pointHoverRadius: 8,
+                                    pointStyle: 'rectRot'
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (context) {
+                                            return context.dataset.label + ' : ' + context.raw;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    min: 100,
+                                    max: 250,
+                                    ticks: {
+                                        stepSize: 40
+                                    },
+                                    grid: { borderDash: [4, 4], color: '#E2E8F0' }
+                                },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        window.yearlyReportCharts = {
+            initCharts: function (trendsData, assistanceData, sectorLabels, sectorData) {
+                const trendCtx = document.getElementById('yearlyTrendsChart');
+                if (trendCtx) {
+                    let chartStatus = Chart.getChart(trendCtx);
+                    if (chartStatus) {
+                        chartStatus.destroy();
+                    }
+                    new Chart(trendCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                            datasets: [{
+                                label: 'Clients Served',
+                                data: trendsData || [102, 98, 115, 120, 107, 111, 105, 99, 112, 108, 103, 104],
+                                borderColor: '#1C355E',
+                                backgroundColor: 'rgba(28, 53, 94, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { borderDash: [4, 4] } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+
+                const assistanceCtx = document.getElementById('yearlyAssistanceChart');
+                if (assistanceCtx) {
+                    let chartStatus = Chart.getChart(assistanceCtx);
+                    if (chartStatus) {
+                        chartStatus.destroy();
+                    }
+                    new Chart(assistanceCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Financial', 'Material', 'Psychosocial', 'Referral'],
+                            datasets: [{
+                                data: assistanceData || [488, 308, 257, 231],
+                                backgroundColor: ['#1C355E', '#C62828', '#F57C00', '#2E7D32'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'right',
+                                    labels: { boxWidth: 12, usePointStyle: true }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                const sectorCtx = document.getElementById('yearlySectorChart');
+                if (sectorCtx) {
+                    let chartStatus = Chart.getChart(sectorCtx);
+                    if (chartStatus) {
+                        chartStatus.destroy();
+                    }
+                    new Chart(sectorCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: sectorLabels || ['OFW', 'VAWC', 'PWD', 'Youth', 'Children', 'Solo Parents', 'Others'],
+                            datasets: [{
+                                label: 'Cases',
+                                data: sectorData || [182, 145, 128, 117, 98, 87, 527],
+                                backgroundColor: '#1C355E',
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { borderDash: [4, 4] } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>

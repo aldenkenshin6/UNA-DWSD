@@ -2,5 +2,10 @@ wwwroot\css\app.css
 wwwroot\css\bootstrap\bootstrap.min.css
 wwwroot\css\bootstrap\bootstrap.min.css.map
 wwwroot\favicon.png
-wwwroot\index.html
+wwwroot\image\1.jpg
+wwwroot\image\2.jpg
+wwwroot\image\3.jpg
+wwwroot\image\4.jpg
+wwwroot\image\6.png
 wwwroot\image\Logo.png
+wwwroot\index.html

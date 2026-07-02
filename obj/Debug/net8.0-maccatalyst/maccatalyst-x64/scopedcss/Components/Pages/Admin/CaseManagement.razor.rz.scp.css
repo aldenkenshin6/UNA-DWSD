@@ -1,0 +1,211 @@
+/* Case Management Stylesheet */
+
+.case-management-container[b-7ypxz3lc3i] {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 40px;
+}
+
+/* Header Section */
+.case-header[b-7ypxz3lc3i] {
+    display: flex;
+    flex-direction: column;
+}
+
+.page-title[b-7ypxz3lc3i] {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1C355E;
+    margin: 0;
+}
+
+.page-subtitle[b-7ypxz3lc3i] {
+    font-size: 0.9rem;
+    color: #718096;
+    margin: 4px 0 0 0;
+}
+
+/* Table container styling */
+.table-container[b-7ypxz3lc3i] {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    border: 1px solid #E2E8F0;
+}
+
+.cases-table[b-7ypxz3lc3i] {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.cases-table thead[b-7ypxz3lc3i] {
+    background-color: #1C355E;
+    color: #FFFFFF;
+}
+
+.cases-table th[b-7ypxz3lc3i] {
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.cases-table tbody tr[b-7ypxz3lc3i] {
+    border-bottom: 1px solid #F1F5F9;
+    transition: background-color 0.15s;
+    background-color: #FFFFFF;
+}
+
+.cases-table tbody tr:hover[b-7ypxz3lc3i] {
+    background-color: #F8FAFC;
+}
+
+.cases-table td[b-7ypxz3lc3i] {
+    padding: 12px 16px;
+    color: #4A5568;
+    vertical-align: middle;
+}
+
+/* Cell typography styles */
+.client-name[b-7ypxz3lc3i] {
+    font-weight: 600;
+    color: #1A202C;
+}
+
+.client-pcn[b-7ypxz3lc3i] {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #4A5568;
+}
+
+.client-date[b-7ypxz3lc3i],
+.client-encoded[b-7ypxz3lc3i] {
+    color: #718096;
+}
+
+/* Badge Styles */
+.badge[b-7ypxz3lc3i] {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Sector Badge Colors */
+.vawc[b-7ypxz3lc3i] {
+    background-color: #FFE4E6;
+    color: #E11D48;
+}
+
+.pwd[b-7ypxz3lc3i] {
+    background-color: #DBEAFE;
+    color: #2563EB;
+}
+
+.dfw[b-7ypxz3lc3i] {
+    background-color: #F3E8FF;
+    color: #9333EA;
+}
+
+.youth[b-7ypxz3lc3i] {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.solo-parents[b-7ypxz3lc3i] {
+    background-color: #FFEDD5;
+    color: #D97706;
+}
+
+.older-person[b-7ypxz3lc3i] {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.children[b-7ypxz3lc3i] {
+    background-color: #E0F2FE;
+    color: #0284C7;
+}
+
+.pdl[b-7ypxz3lc3i] {
+    background-color: #E0F2FE;
+    color: #1D4ED8;
+}
+
+.plhiv[b-7ypxz3lc3i] {
+    background-color: #FCE7F3;
+    color: #DB2777;
+}
+
+.four-ps[b-7ypxz3lc3i] {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.indigenous-people[b-7ypxz3lc3i] {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.others[b-7ypxz3lc3i] {
+    background-color: #F3F4F6;
+    color: #4B5563;
+}
+
+/* Admission Mode Badges (Outlined) */
+.mode-badge[b-7ypxz3lc3i] {
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-weight: 500;
+}
+
+.mode-badge.walk-in[b-7ypxz3lc3i] {
+    border: 1px solid #A7F3D0;
+    color: #047857;
+    background-color: #F0FDF4;
+}
+
+.mode-badge.referral[b-7ypxz3lc3i] {
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    background-color: #EFF6FF;
+}
+
+.mode-badge.on-site[b-7ypxz3lc3i] {
+    border: 1px solid #C7D2FE;
+    color: #4338CA;
+    background-color: #EEF2FF;
+}
+
+.mode-badge.off-site[b-7ypxz3lc3i] {
+    border: 1px solid #FBCFE8;
+    color: #BE185D;
+    background-color: #FDF2F8;
+}
+
+/* Empty state */
+.no-records-row[b-7ypxz3lc3i] {
+    text-align: center;
+    padding: 48px 16px !important;
+    background-color: #FFFFFF;
+}
+
+.no-records-icon[b-7ypxz3lc3i] {
+    font-size: 2.5rem;
+    color: #CBD5E0;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.no-records-row p[b-7ypxz3lc3i] {
+    margin: 0;
+    color: #718096;
+    font-size: 0.95rem;
+}

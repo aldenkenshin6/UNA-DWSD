@@ -1,0 +1,642 @@
+@page "/admin/analytics"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="analytics-container">
+    <!-- Header Section -->
+    <div class="analytics-header">
+        <h1 class="page-title">Decision Support & Analytics</h1>
+        <p class="page-subtitle">Unified insights portal for CBSS data analysis, predictions, and recommendations</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-container">
+        <button class="tab-btn @(activeTab == "descriptive" ? "active" : "")" @onclick='() => SetActiveTab("descriptive")'>
+            <i class="bi bi-graph-up"></i> Descriptive
+        </button>
+        <button class="tab-btn @(activeTab == "predictive" ? "active" : "")" @onclick='() => SetActiveTab("predictive")'>
+            <i class="bi bi-lightbulb"></i> Predictive
+        </button>
+        <button class="tab-btn @(activeTab == "prescriptive" ? "active" : "")" @onclick='() => SetActiveTab("prescriptive")'>
+            <i class="bi bi-diagram-3"></i> Prescriptive
+        </button>
+    </div>
+
+    <!-- Descriptive Analytics Tab Content -->
+    @if (activeTab == "descriptive")
+    {
+        <div class="tab-content-panel animated-fade-in">
+            <!-- Top Summary Cards (4 Cards) -->
+            <div class="summary-cards-row">
+                <div class="summary-card border-blue">
+                    <div class="card-label">TOTAL CLIENTS 2025</div>
+                    <div class="card-value text-blue">1,284</div>
+                    <div class="card-desc">&nbsp;</div>
+                </div>
+                <div class="summary-card border-green">
+                    <div class="card-label">AVERAGE MONTHLY</div>
+                    <div class="card-value text-green">107</div>
+                    <div class="card-desc">clients per month</div>
+                </div>
+                <div class="summary-card border-orange">
+                    <div class="card-label">PEAK MONTH</div>
+                    <div class="card-value text-orange">January</div>
+                    <div class="card-desc">182 clients</div>
+                </div>
+                <div class="summary-card border-purple">
+                    <div class="card-label">MOST SERVED SECTOR</div>
+                    <div class="card-value text-purple">OFW</div>
+                    <div class="card-desc">182 clients (14.2%)</div>
+                </div>
+            </div>
+
+            <!-- Main Chart Panel: Monthly Client Volume -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header">
+                    <h2 class="chart-title">Monthly Client Volume &mdash; 2025</h2>
+                    <p class="chart-subtitle">Total clients served per month</p>
+                </div>
+                <div class="monthly-chart-canvas-container" style="height: 240px; position: relative;">
+                    <canvas id="monthlyVolumeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Two Column Charts Grid -->
+            <div class="charts-two-col-grid mt-4">
+                <!-- Sector Distribution (Left Column) -->
+                <div class="chart-panel-card">
+                    <div class="chart-header pb-3">
+                        <h2 class="chart-title">Sector Distribution</h2>
+                    </div>
+                    <div class="sector-chart-canvas-container" style="height: 220px; position: relative;">
+                        <canvas id="sectorDistChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Year-Over-Year Line Chart (Right Column) -->
+                <div class="chart-panel-card">
+                    <div class="chart-header pb-3">
+                        <h2 class="chart-title">Year-Over-Year Comparison (2022-2025)</h2>
+                    </div>
+                    <div class="yoy-chart-canvas-container" style="height: 220px; position: relative;">
+                        <canvas id="yoyComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistance Type Breakdown Table (Bottom Card) -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header pb-3">
+                    <h2 class="chart-title">Assistance Type Breakdown</h2>
+                </div>
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>ASSISTANCE TYPE</th>
+                            <th style="width: 150px;">CASES</th>
+                            <th>PERCENTAGE</th>
+                            <th style="width: 150px; text-align: right;">TREND</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in BreakdownData)
+                        {
+                            <tr>
+                                <td class="breakdown-name">@row.Name</td>
+                                <td class="breakdown-cases">@row.Cases</td>
+                                <td>
+                                    <div class="table-progress-container">
+                                        <div class="table-progress-bar" style="width: @(row.Percentage)%;"></div>
+                                        <span class="table-progress-text">@row.Percentage%</span>
+                                    </div>
+                                </td>
+                                <td class="breakdown-trend @(row.Trend.StartsWith("+") ? "trend-up" : "trend-stable")">
+                                    @row.Trend
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <!-- Predictive Analytics Tab Content -->
+    @if (activeTab == "predictive")
+    {
+        <div class="tab-content-panel animated-fade-in">
+            <!-- Top Summary Cards (4 Cards) -->
+            <div class="summary-cards-row">
+                <div class="summary-card border-green">
+                    <div class="card-label">RF MODEL ACCURACY</div>
+                    <div class="card-value text-green">94.2%</div>
+                    <div class="card-desc">Classification accuracy</div>
+                </div>
+                <div class="summary-card border-blue">
+                    <div class="card-label">LINEAR REGRESSION R²</div>
+                    <div class="card-value text-blue">0.89</div>
+                    <div class="card-desc">Demand forecast fit</div>
+                </div>
+                <div class="summary-card border-teal">
+                    <div class="card-label">NEXT MONTH FORECAST</div>
+                    <div class="card-value text-teal">196</div>
+                    <div class="card-desc">May 2026 (91% confidence)</div>
+                </div>
+                <div class="summary-card border-orange">
+                    <div class="card-label">PREDICTED GROWTH</div>
+                    <div class="card-value text-orange">+8.3%</div>
+                    <div class="card-desc">vs same period last year</div>
+                </div>
+            </div>
+
+            <!-- Main Chart Panel: Actual vs. ML Forecast -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header flex-header">
+                    <div>
+                        <h2 class="chart-title">Actual vs. ML Forecast &mdash; 2025</h2>
+                        <p class="chart-subtitle">Solid = actual data &bull; Dashed = Random Forest + Linear Regression forecast</p>
+                    </div>
+                    <div class="custom-legend">
+                        <div class="legend-item">
+                            <span class="legend-line solid-navy-line"></span>
+                            <span class="legend-text">Actual</span>
+                        </div>
+                        <div class="legend-item ms-3">
+                            <span class="legend-line dashed-red-line"></span>
+                            <span class="legend-text">Forecast</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="forecast-chart-canvas-container" style="height: 260px; position: relative;">
+                    <canvas id="demandForecastChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Forecast Cards Row (3 Cards) -->
+            <div class="forecast-cards-row mt-4">
+                <div class="forecast-box-card border-green-bottom">
+                    <div class="forecast-box-header">May 2026</div>
+                    <div class="forecast-box-value">196</div>
+                    <div class="forecast-box-label">Forecasted clients</div>
+                    <div class="forecast-progress-wrapper mt-3">
+                        <span class="progress-label">Confidence: 91%</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill fill-green" style="width: 91%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="forecast-box-card border-blue-bottom">
+                    <div class="forecast-box-header">June 2026</div>
+                    <div class="forecast-box-value">204</div>
+                    <div class="forecast-box-label">Forecasted clients</div>
+                    <div class="forecast-progress-wrapper mt-3">
+                        <span class="progress-label">Confidence: 87%</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill fill-blue" style="width: 87%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="forecast-box-card border-orange-bottom">
+                    <div class="forecast-box-header">July 2026</div>
+                    <div class="forecast-box-value">211</div>
+                    <div class="forecast-box-label">Forecasted clients</div>
+                    <div class="forecast-progress-wrapper mt-3">
+                        <span class="progress-label">Confidence: 82%</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill fill-orange" style="width: 82%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sector Demand Prediction Table (Bottom Card) -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header pb-3">
+                    <h2 class="chart-title">Sector Demand Prediction &mdash; Q3 2026</h2>
+                </div>
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>SECTOR</th>
+                            <th>CURRENT (Q2)</th>
+                            <th>PREDICTED Q3</th>
+                            <th>CHANGE</th>
+                            <th style="width: 250px;">CONFIDENCE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in SectorPredictions)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge sector-badge @GetSectorClass(row.SectorName)">
+                                        @row.SectorName
+                                    </span>
+                                </td>
+                                <td class="prediction-current">@row.CurrentQ2</td>
+                                <td class="prediction-predicted">@row.PredictedQ3</td>
+                                <td class="prediction-change @(row.IsIncrease ? "change-up" : "change-down")">
+                                    @(row.IsIncrease ? "↑" : "↓") @row.Change
+                                </td>
+                                <td>
+                                    <div class="table-progress-container">
+                                        <div class="table-progress-bar @(row.IsIncrease ? "progress-green" : "progress-red")" style="width: @(row.Confidence)%;"></div>
+                                        <span class="table-progress-text">@row.Confidence%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Model Information Panel -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header pb-3">
+                    <h2 class="chart-title">Model Information</h2>
+                </div>
+                <div class="model-info-grid">
+                    <div class="info-group">
+                        <label>Classification Algorithm</label>
+                        <span>Random Forest (n=100 estimators)</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Regression Algorithm</label>
+                        <span>Linear Regression (demand forecasting)</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Training Data</label>
+                        <span>36 months historical CBSS records</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Features Used</label>
+                        <span>Sector, Month, Income Level, Region, Mode</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Validation Method</label>
+                        <span>5-Fold Cross Validation</span>
+                    </div>
+                    <div class="info-group">
+                        <label>Last Model Update</label>
+                        <span>April 30, 2026</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Prescriptive Analytics Tab Content -->
+    @if (activeTab == "prescriptive")
+    {
+        <div class="tab-content-panel animated-fade-in">
+            <!-- Top Summary Cards (4 Cards) -->
+            <div class="summary-cards-row">
+                <div class="summary-card border-blue">
+                    <div class="card-label">ACTIVE RECOMMENDATIONS</div>
+                    <div class="card-value text-blue">@ActiveRecommendationsCount</div>
+                    <div class="card-desc">Pending review</div>
+                </div>
+                <div class="summary-card border-red">
+                    <div class="card-label">HIGH PRIORITY ACTIONS</div>
+                    <div class="card-value text-red">@HighPriorityCount</div>
+                    <div class="card-desc">Requires immediate action</div>
+                </div>
+                <div class="summary-card border-orange">
+                    <div class="card-label">RESOURCE GAPS IDENTIFIED</div>
+                    <div class="card-value text-orange">3</div>
+                    <div class="card-desc">Staffing & supply gaps</div>
+                </div>
+                <div class="summary-card border-purple">
+                    <div class="card-label">RULES TRIGGERED</div>
+                    <div class="card-value text-purple">12</div>
+                    <div class="card-desc">This month</div>
+                </div>
+            </div>
+
+            <!-- Recommendations Panel Section -->
+            <div class="recommendations-section mt-4">
+                <h2 class="section-title-label mb-3">Recommendations Panel</h2>
+                
+                <div class="recommendations-list">
+                    @foreach (var rec in Recommendations)
+                    {
+                        var localRec = rec;
+                        <div class="rec-card @GetRecBorderClass(localRec.Priority)">
+                            <div class="rec-icon-wrapper @GetRecIconClass(localRec.Priority)">
+                                <i class="bi @localRec.Icon"></i>
+                            </div>
+                            <div class="rec-content">
+                                <div class="rec-title-row">
+                                    <span class="badge priority-badge @GetPriorityBadgeClass(localRec.Priority)">
+                                        @localRec.Priority.ToUpper() PRIORITY
+                                    </span>
+                                    <span class="rec-title">@localRec.Title</span>
+                                </div>
+                                <p class="rec-description">@localRec.Description</p>
+                            </div>
+                            <div class="rec-action-col">
+                                <button class="btn btn-rec-action @GetButtonClass(localRec.Priority)" @onclick="() => ExecuteAction(localRec)">
+                                    @localRec.ButtonText
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Resource Allocation Table Card -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header pb-3">
+                    <h2 class="chart-title">Resource Allocation &mdash; Focal Persons</h2>
+                </div>
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>SECTOR</th>
+                            <th>CURRENT SW ASSIGNED</th>
+                            <th>RECOMMENDED SW</th>
+                            <th>GAP</th>
+                            <th style="width: 150px;">PRIORITY</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var alloc in ResourceAllocations)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge sector-badge @GetSectorClass(alloc.SectorName)">
+                                        @alloc.SectorName
+                                    </span>
+                                </td>
+                                <td class="alloc-numeric font-semibold">@alloc.CurrentSw</td>
+                                <td class="alloc-numeric font-semibold">@alloc.RecommendedSw</td>
+                                <td class="alloc-gap @(alloc.Gap.Contains("Understaffed") ? "gap-warning" : "gap-adequate")">
+                                    @alloc.Gap
+                                </td>
+                                <td>
+                                    <span class="badge priority-table-badge @GetPriorityBadgeClass(alloc.Priority)">
+                                        @alloc.Priority
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Decision Support Rules Card -->
+            <div class="chart-panel-card mt-4">
+                <div class="chart-header pb-3">
+                    <h2 class="chart-title">Decision Support Rules</h2>
+                </div>
+                <div class="rules-list">
+                    @foreach (var rule in RulesList)
+                    {
+                        <div class="rule-card @(rule.IsTriggered ? "rule-triggered" : "rule-not-triggered")">
+                            <div class="rule-content-wrapper">
+                                <div class="rule-logic-code">
+                                    <span class="keyword">IF</span> @rule.Condition <br />
+                                    <span class="keyword">THEN</span> @rule.Consequence
+                                </div>
+                                <div class="rule-badge-col">
+                                    @if (rule.IsTriggered)
+                                    {
+                                        <span class="rule-status-badge triggered-badge">
+                                            <i class="bi bi-check-lg"></i> TRIGGERED THIS MONTH
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="rule-status-badge inactive-badge">NOT TRIGGERED</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private string activeTab = "descriptive";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("descriptiveCharts.initCharts");
+        }
+    }
+
+    private async Task SetActiveTab(string tab)
+    {
+        if (activeTab == tab) return;
+
+        activeTab = tab;
+        StateHasChanged();
+
+        // Let the DOM update, then initialize the relevant charts
+        await Task.Delay(50);
+
+        if (activeTab == "descriptive")
+        {
+            await JSRuntime.InvokeVoidAsync("descriptiveCharts.initCharts");
+        }
+        else if (activeTab == "predictive")
+        {
+            await JSRuntime.InvokeVoidAsync("predictiveCharts.initCharts");
+        }
+    }
+
+    // Descriptive Analytics Data
+    private List<BreakdownRow> BreakdownData = new()
+    {
+        new BreakdownRow { Name = "Financial Assistance", Cases = 488, Percentage = 38, Trend = "+ 5.2%" },
+        new BreakdownRow { Name = "Material Assistance", Cases = 308, Percentage = 24, Trend = "+ 2.1%" },
+        new BreakdownRow { Name = "Psychosocial Support", Cases = 257, Percentage = 20, Trend = "+ 8.3%" },
+        new BreakdownRow { Name = "Referral Services", Cases = 231, Percentage = 18, Trend = "— 0.0%" }
+    };
+
+    // Predictive Analytics Data
+    private List<SectorPrediction> SectorPredictions = new()
+    {
+        new SectorPrediction { SectorName = "OFW", CurrentQ2 = 182, PredictedQ3 = 198, Change = "+8.8%", IsIncrease = true, Confidence = 89 },
+        new SectorPrediction { SectorName = "VAWC", CurrentQ2 = 145, PredictedQ3 = 161, Change = "+10.9%", IsIncrease = true, Confidence = 85 },
+        new SectorPrediction { SectorName = "PWD", CurrentQ2 = 128, PredictedQ3 = 140, Change = "+9.2%", IsIncrease = true, Confidence = 88 },
+        new SectorPrediction { SectorName = "Youth", CurrentQ2 = 117, PredictedQ3 = 135, Change = "+15.4%", IsIncrease = true, Confidence = 91 },
+        new SectorPrediction { SectorName = "Children", CurrentQ2 = 98, PredictedQ3 = 104, Change = "+6.2%", IsIncrease = true, Confidence = 84 },
+        new SectorPrediction { SectorName = "PDL", CurrentQ2 = 54, PredictedQ3 = 48, Change = "-10.5%", IsIncrease = false, Confidence = 76 }
+    };
+
+    // Prescriptive Analytics Data
+    private List<RecommendationItem> Recommendations = new()
+    {
+        new RecommendationItem 
+        { 
+            Id = 1, 
+            Priority = "high", 
+            Icon = "bi-person-badge-fill", 
+            Title = "Increase Focal Capacity — Youth Sector", 
+            Description = "Predicted 15.4% demand increase in Q3 2026. Current ratio: 1 Focal per 39 clients. Recommended: Assign 1 additional Focal person.",
+            ButtonText = "Create Action Plan"
+        },
+        new RecommendationItem 
+        { 
+            Id = 2, 
+            Priority = "high", 
+            Icon = "bi-megaphone-fill", 
+            Title = "Schedule Barangay Outreach — Toril District", 
+            Description = "3 high-risk VAWC cases identified in this area. No scheduled outreach in the past 60 days. Immediate outreach recommended.",
+            ButtonText = "Schedule Outreach"
+        },
+        new RecommendationItem 
+        { 
+            Id = 3, 
+            Priority = "medium", 
+            Icon = "bi-journal-check", 
+            Title = "Review PLHIV Case Handling Protocols", 
+            Description = "Downward trend detected (-10.5%). May indicate underreporting or access barriers. Protocol review and stakeholder consultation recommended.",
+            ButtonText = "Review Protocol"
+        },
+        new RecommendationItem 
+        { 
+            Id = 4, 
+            Priority = "medium", 
+            Icon = "bi-box-seam-fill", 
+            Title = "Replenish Food Assistance Supplies", 
+            Description = "Current stock sufficient for 18 more cases. Based on average monthly consumption of 24 cases. Submit procurement request within 1 week.",
+            ButtonText = "Submit Request"
+        },
+        new RecommendationItem 
+        { 
+            Id = 5, 
+            Priority = "low", 
+            Icon = "bi-folder-symlink-fill", 
+            Title = "Update PWD Registry Cross-Reference", 
+            Description = "12 PWD clients have not been cross-referenced with PhilSys data in the past 6 months. Data alignment recommended for compliance.",
+            ButtonText = "Begin Update"
+        }
+    };
+
+    private List<ResourceAllocation> ResourceAllocations = new()
+    {
+        new ResourceAllocation { SectorName = "Youth", CurrentSw = 1, RecommendedSw = 2, Gap = "-1 (Understaffed)", Priority = "High" },
+        new ResourceAllocation { SectorName = "VAWC", CurrentSw = 2, RecommendedSw = 2, Gap = "Adequate", Priority = "Medium" },
+        new ResourceAllocation { SectorName = "OFW", CurrentSw = 2, RecommendedSw = 2, Gap = "Adequate", Priority = "Low" },
+        new ResourceAllocation { SectorName = "PWD", CurrentSw = 1, RecommendedSw = 2, Gap = "-1 (Understaffed)", Priority = "Medium" },
+        new ResourceAllocation { SectorName = "Older Person", CurrentSw = 1, RecommendedSw = 1, Gap = "Adequate", Priority = "Low" }
+    };
+
+    private List<RuleItem> RulesList = new()
+    {
+        new RuleItem { Condition = "Youth demand forecast > 15% increase AND current SW ratio > 1:35", Consequence = "recommend additional staffing", IsTriggered = true },
+        new RuleItem { Condition = "sector shows consecutive 3-month decline", Consequence = "flag for protocol review", IsTriggered = true },
+        new RuleItem { Condition = "supply stock < 20 remaining units", Consequence = "recommend replenishment request", IsTriggered = true },
+        new RuleItem { Condition = "VAWC cases in barangay > 2 AND no outreach in 60 days", Consequence = "schedule priority outreach", IsTriggered = true },
+        new RuleItem { Condition = "client PhilSys cross-reference not updated > 6 months", Consequence = "flag for registry update", IsTriggered = false }
+    };
+
+    private int ActiveRecommendationsCount => Recommendations.Count;
+    private int HighPriorityCount => Recommendations.Count(r => r.Priority == "high");
+
+    private void ExecuteAction(RecommendationItem item)
+    {
+        JSRuntime.InvokeVoidAsync("alert", $"Action plan initiated successfully:\nRecommendation: {item.Title}\nAction Type: {item.ButtonText}");
+        Recommendations.Remove(item);
+    }
+
+    private string GetRecBorderClass(string priority)
+    {
+        return priority switch
+        {
+            "high" => "border-left-red",
+            "medium" => "border-left-orange",
+            "low" => "border-left-blue",
+            _ => ""
+        };
+    }
+
+    private string GetRecIconClass(string priority)
+    {
+        return priority switch
+        {
+            "high" => "icon-red",
+            "medium" => "icon-orange",
+            "low" => "icon-blue",
+            _ => ""
+        };
+    }
+
+    private string GetPriorityBadgeClass(string priority)
+    {
+        return priority.ToLower() switch
+        {
+            "high" => "priority-high",
+            "medium" => "priority-medium",
+            "low" => "priority-low",
+            _ => ""
+        };
+    }
+
+    private string GetButtonClass(string priority)
+    {
+        return priority switch
+        {
+            "high" => "btn-red",
+            "medium" => "btn-orange",
+            "low" => "btn-blue",
+            _ => ""
+        };
+    }
+
+    private string GetSectorClass(string sector)
+    {
+        return sector.ToLower().Replace(" ", "-");
+    }
+
+    private class BreakdownRow
+    {
+        public string Name { get; set; } = "";
+        public int Cases { get; set; }
+        public int Percentage { get; set; }
+        public string Trend { get; set; } = "";
+    }
+
+    private class SectorPrediction
+    {
+        public string SectorName { get; set; } = "";
+        public int CurrentQ2 { get; set; }
+        public int PredictedQ3 { get; set; }
+        public string Change { get; set; } = "";
+        public bool IsIncrease { get; set; }
+        public int Confidence { get; set; }
+    }
+
+    private class RecommendationItem
+    {
+        public int Id { get; set; }
+        public string Priority { get; set; } = "";
+        public string Icon { get; set; } = "";
+        public string Title { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string ButtonText { get; set; } = "";
+    }
+
+    private class ResourceAllocation
+    {
+        public string SectorName { get; set; } = "";
+        public int CurrentSw { get; set; }
+        public int RecommendedSw { get; set; }
+        public string Gap { get; set; } = "";
+        public string Priority { get; set; } = "";
+    }
+
+    private class RuleItem
+    {
+        public string Condition { get; set; } = "";
+        public string Consequence { get; set; } = "";
+        public bool IsTriggered { get; set; }
+    }
+}

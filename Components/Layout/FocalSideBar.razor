@@ -1,0 +1,57 @@
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<div class="sidebar-container">
+    <div class="sidebar-menu">
+        <div class="menu-section">
+            <div class="section-title">MAIN</div>
+            <a href="/focal/dashboard" class="menu-item @(IsActive("/focal/dashboard") ? "active" : "")">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="menu-section">
+            <div class="section-title">CLIENT MANAGEMENT</div>
+            <a href="/focal/new-intake" class="menu-item @(IsActive("/focal/new-intake") ? "active" : "")">
+                <i class="bi bi-person-plus"></i>
+                <span>New Intake</span>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="bi bi-person-lines-fill"></i>
+                <span>My Submitted Records</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="compliance-badge">
+            <i class="bi bi-shield-lock-fill"></i>
+            <span>RA 10173 Compliant</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+    }
+
+    private bool IsActive(string relativeUri)
+    {
+        var currentUri = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var targetUri = relativeUri.TrimStart('/');
+        return currentUri.Equals(targetUri, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

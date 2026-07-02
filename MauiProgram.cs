@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
+using UNA1.Services;
 
 namespace UNA1
 {
@@ -17,6 +18,9 @@ namespace UNA1
 
             builder.Services.AddMauiBlazorWebView();
 
+            // Initiate Roles
+            //builder.Services.Configure<Roles>(
+            //    config.GetSection("Roles"));
 
 // Maximize the screen
 #if WINDOWS

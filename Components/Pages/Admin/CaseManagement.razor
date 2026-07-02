@@ -1,0 +1,103 @@
+@page "/admin/case-management"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="case-management-container">
+    <!-- Header Section -->
+    <div class="case-header">
+        <h1 class="page-title">Case Management</h1>
+        <p class="page-subtitle">Active cases requiring ongoing management &mdash; @ActiveCases.Count active cases</p>
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-container">
+        <table class="cases-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>FULL NAME</th>
+                    <th>PCN</th>
+                    <th>SECTOR</th>
+                    <th>DATE OF INTAKE</th>
+                    <th>ENCODED BY</th>
+                    <th>MODE</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ActiveCases.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="no-records-row">
+                            <i class="bi bi-inbox no-records-icon"></i>
+                            <p>No active cases found.</p>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    int index = 1;
+                    @foreach (var caseRecord in ActiveCases)
+                    {
+                        var localCase = caseRecord;
+                        <tr>
+                            <td>@index</td>
+                            <td class="client-name">@localCase.FullName</td>
+                            <td class="client-pcn font-mono">@localCase.Pcn</td>
+                            <td>
+                                <span class="badge sector-badge @GetSectorClass(localCase.Sector)">
+                                    @localCase.Sector
+                                </span>
+                            </td>
+                            <td class="client-date">@localCase.DateOfIntake</td>
+                            <td class="client-encoded">@localCase.EncodedBy</td>
+                            <td>
+                                <span class="badge mode-badge @GetModeClass(localCase.Mode)">
+                                    @localCase.Mode
+                                </span>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<CaseRecord> ActiveCases = new()
+    {
+        new CaseRecord { FullName = "Maria Santos dela Rosa", Pcn = "PCN-2026-001", Sector = "VAWC", DateOfIntake = "2026-01-15", EncodedBy = "Pedro Gomez", Mode = "Walk-In" },
+        new CaseRecord { FullName = "Pedro Reyes Villanueva", Pcn = "PCN-2026-002", Sector = "PWD", DateOfIntake = "2026-01-18", EncodedBy = "Liza Bautista", Mode = "Referral" },
+        new CaseRecord { FullName = "Liza Dela Cruz Reyes", Pcn = "PCN-2026-005", Sector = "Solo Parents", DateOfIntake = "2026-02-03", EncodedBy = "Pedro Gomez", Mode = "Walk-In" },
+        new CaseRecord { FullName = "Ramon Torres Sagun", Pcn = "PCN-2026-006", Sector = "Older Person", DateOfIntake = "2026-02-10", EncodedBy = "Carlo Mendoza", Mode = "Off-Site" },
+        new CaseRecord { FullName = "Elena Garcia Matunog", Pcn = "PCN-2026-007", Sector = "Children", DateOfIntake = "2026-02-15", EncodedBy = "Pedro Gomez", Mode = "Referral" },
+        new CaseRecord { FullName = "Cristina Lopez Bansil", Pcn = "PCN-2026-009", Sector = "PLHIV", DateOfIntake = "2026-03-01", EncodedBy = "Pedro Gomez", Mode = "On-Site" },
+        new CaseRecord { FullName = "Maricel Aquino Baguma", Pcn = "PCN-2026-011", Sector = "Indigenous People", DateOfIntake = "2026-03-15", EncodedBy = "Pedro Gomez", Mode = "Off-Site" },
+        new CaseRecord { FullName = "Fernando Cruz Lim", Pcn = "PCN-2026-012", Sector = "DFW", DateOfIntake = "2026-03-22", EncodedBy = "Liza Bautista", Mode = "Walk-In" },
+        new CaseRecord { FullName = "Roberto Castillo Abad", Pcn = "PCN-2026-014", Sector = "VAWC", DateOfIntake = "2026-04-05", EncodedBy = "Liza Bautista", Mode = "Walk-In" },
+        new CaseRecord { FullName = "Teresita Flores Bayani", Pcn = "PCN-2026-015", Sector = "Others", DateOfIntake = "2026-04-10", EncodedBy = "Pedro Gomez", Mode = "On-Site" },
+        new CaseRecord { FullName = "Esperanza Torres Dela Torre", Pcn = "PCN-2026-017", Sector = "Youth", DateOfIntake = "2026-04-22", EncodedBy = "Pedro Gomez", Mode = "Referral" },
+        new CaseRecord { FullName = "Natividad Hernandez Cruz", Pcn = "PCN-2026-018", Sector = "Older Person", DateOfIntake = "2026-04-28", EncodedBy = "Liza Bautista", Mode = "Walk-In" }
+    };
+
+    private string GetSectorClass(string sector)
+    {
+        return sector.ToLower().Replace(" ", "-");
+    }
+
+    private string GetModeClass(string mode)
+    {
+        return mode.ToLower().Replace(" ", "-").Replace("-", "");
+    }
+
+    private class CaseRecord
+    {
+        public string FullName { get; set; } = "";
+        public string Pcn { get; set; } = "";
+        public string Sector { get; set; } = "";
+        public string DateOfIntake { get; set; } = "";
+        public string EncodedBy { get; set; } = "";
+        public string Mode { get; set; } = "";
+    }
+}

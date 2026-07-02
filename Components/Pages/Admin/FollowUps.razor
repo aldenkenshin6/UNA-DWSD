@@ -1,0 +1,186 @@
+@page "/admin/follow-ups"
+@layout UNA1.Components.Layout.AdminLayout
+@inject IJSRuntime JSRuntime
+
+<div class="follow-ups-container">
+    <!-- Header Section -->
+    <div class="follow-ups-header">
+        <h1 class="page-title">Follow-Ups</h1>
+        <p class="page-subtitle">Clients requiring follow up &mdash; <span class="pending-badge-text">3 pending</span></p>
+    </div>
+
+    <!-- Alert Banner -->
+    <div class="follow-ups-alert-banner">
+        <i class="bi bi-clock-history alert-icon"></i>
+        <span>3 clients require immediate follow up. Schedule visits or contact within 48 hours.</span>
+    </div>
+
+    <!-- Table Section -->
+    <div class="table-container">
+        <table class="follow-ups-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>FULL NAME</th>
+                    <th>PCN</th>
+                    <th>SECTOR</th>
+                    <th>DATE</th>
+                    <th>ENCODED BY</th>
+                    <th style="width: 150px; text-align: center;">ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (FollowUpRecords.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="no-records-row">
+                            <i class="bi bi-calendar-check-fill no-records-icon"></i>
+                            <p>All follow-ups completed!</p>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    int index = 1;
+                    @foreach (var record in FollowUpRecords)
+                    {
+                        var localRecord = record;
+                        <tr>
+                            <td>@index</td>
+                            <td class="client-name">@localRecord.FullName</td>
+                            <td class="client-pcn font-mono">@localRecord.Pcn</td>
+                            <td>
+                                <span class="badge sector-badge @GetSectorClass(localRecord.Sector)">
+                                    @localRecord.Sector
+                                </span>
+                            </td>
+                            <td class="client-date">@localRecord.Date</td>
+                            <td class="client-encoded">@localRecord.EncodedBy</td>
+                            <td style="text-align: center;">
+                                <button class="btn btn-schedule-visit" @onclick="() => OpenScheduleModal(localRecord)">
+                                    Schedule Visit
+                                </button>
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Schedule Visit Modal -->
+@if (SelectedRecord != null)
+{
+    <div class="modal-backdrop" @onclick="CloseModal">
+        <div class="schedule-modal-card" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h2>Schedule Follow-Up Visit</h2>
+                <button class="modal-close-btn" @onclick="CloseModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="client-summary">
+                    <div class="summary-item">
+                        <label>Client Name</label>
+                        <span>@SelectedRecord.FullName</span>
+                    </div>
+                    <div class="summary-item">
+                        <label>PCN</label>
+                        <span class="font-mono">@SelectedRecord.Pcn</span>
+                    </div>
+                </div>
+
+                <form @onsubmit="SaveSchedule">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label-required">Scheduled Date</label>
+                            <input type="date" class="modal-input" @bind="ScheduleDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-required">Scheduled Time</label>
+                            <input type="time" class="modal-input" @bind="ScheduleTime" required />
+                        </div>
+                        <div class="form-group full-width mt-3">
+                            <label class="form-label-required">Assigned Case Worker</label>
+                            <select class="modal-input" @bind="AssignedWorker" required>
+                                <option value="">-- Select Worker --</option>
+                                <option value="Pedro Gomez">Pedro Gomez</option>
+                                <option value="Liza Bautista">Liza Bautista</option>
+                                <option value="Carlo Mendoza">Carlo Mendoza</option>
+                                <option value="Juan dela Cruz">Juan dela Cruz</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width mt-3">
+                            <label>Follow-Up Purpose / Focus Area</label>
+                            <textarea class="modal-input modal-textarea" @bind="FollowUpNotes" rows="3" placeholder="e.g. Assessment of home conditions, validation of requirements, psycho-social monitoring..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer px-0 pb-0 mt-4">
+                        <button type="button" class="btn btn-secondary-outline" @onclick="CloseModal">Cancel</button>
+                        <button type="submit" class="btn btn-save-schedule">Confirm Schedule</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<FollowUpRecord> FollowUpRecords = new()
+    {
+        new FollowUpRecord { FullName = "Carlo Bautista Tan", Pcn = "PCN-2026-004", Sector = "Youth", Date = "2026-01-22", EncodedBy = "Liza Bautista" },
+        new FollowUpRecord { FullName = "Jose Villanueva Santos", Pcn = "PCN-2026-008", Sector = "PDL", Date = "2026-02-20", EncodedBy = "Liza Bautista" },
+        new FollowUpRecord { FullName = "Gloria Navarro Macapagal", Pcn = "PCN-2026-018", Sector = "Child Support", Date = "2026-04-01", EncodedBy = "Pedro Gomez" }
+    };
+
+    private FollowUpRecord? SelectedRecord { get; set; } = null;
+    private DateTime ScheduleDate { get; set; } = DateTime.Today.AddDays(1);
+    private TimeOnly ScheduleTime { get; set; } = new TimeOnly(9, 0); // 9:00 AM
+    private string AssignedWorker { get; set; } = "";
+    private string FollowUpNotes { get; set; } = "";
+
+    private void OpenScheduleModal(FollowUpRecord record)
+    {
+        SelectedRecord = record;
+        ScheduleDate = DateTime.Today.AddDays(1);
+        ScheduleTime = new TimeOnly(9, 0);
+        AssignedWorker = "";
+        FollowUpNotes = "";
+    }
+
+    private void CloseModal()
+    {
+        SelectedRecord = null;
+    }
+
+    private void SaveSchedule()
+    {
+        if (SelectedRecord == null) return;
+
+        // Simulate saving
+        var dateStr = ScheduleDate.ToString("yyyy-MM-dd");
+        var timeStr = ScheduleTime.ToString("hh:mm tt");
+        
+        JSRuntime.InvokeVoidAsync("alert", $"Follow-up visit successfully scheduled for '{SelectedRecord.FullName}'!\nDate: {dateStr}\nTime: {timeStr}\nWorker: {AssignedWorker}");
+        
+        // Remove from list to simulate complete action (as it's scheduled)
+        FollowUpRecords.Remove(SelectedRecord);
+        CloseModal();
+    }
+
+    private string GetSectorClass(string sector)
+    {
+        return sector.ToLower().Replace(" ", "-");
+    }
+
+    private class FollowUpRecord
+    {
+        public string FullName { get; set; } = "";
+        public string Pcn { get; set; } = "";
+        public string Sector { get; set; } = "";
+        public string Date { get; set; } = "";
+        public string EncodedBy { get; set; } = "";
+    }
+}
